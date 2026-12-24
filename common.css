@@ -126,3 +126,47 @@ body.atbooking .bagbar{display:none!important}
 [hidden]{display:none!important}
 .product h3 button,.product h3{font-size:20px!important}
 footer .footlinks button{font-weight:inherit!important;font-family:inherit!important}footer .footlinks a,footer .footlinks button{font-weight:500!important}
+
+/* ── One alignment for the whole home page ──
+   Every heading starts on the same left line, its short text sits right under it,
+   and every section has the same space above and below. */
+[hidden][hidden][hidden]{display:none!important}
+ body:has(#booking) .section,#inside.reality-section,#locations,#booking{padding-top:44px!important;padding-bottom:44px!important;margin-top:0!important;margin-bottom:0!important}
+body:has(#booking) .sectionhead,.reality-head{display:block!important;border-top:0!important;padding-top:0!important;margin:0 0 22px!important}
+body:has(#booking) .sectionhead h2,.reality-head h2,#locations>h2,#booking .bookingcopy h2{margin:0!important;padding:0!important;line-height:1.1!important}
+body:has(#booking) .sectionhead h2:after,.reality-head h2:after,#locations>h2:after,#booking .bookingcopy h2:after{display:none!important}
+body:has(#booking) .sectionintro,.reality-head p,#locations>.locnote{margin:8px 0 0!important;max-width:640px!important;text-align:left!important;font-size:15px!important;line-height:1.6!important}
+#locations>.locnote{margin-bottom:22px!important}#locations>.locnote a{padding:0}
+[data-theme=beige] #inside h2,[data-theme=beige] #inside .reality-head h2,[data-theme=sky] #inside h2,[data-theme=sky] #inside .reality-head h2{color:var(--mocha)!important}
+[data-theme=beige] #inside .reality-head p,[data-theme=sky] #inside .reality-head p{color:var(--mocha-2)!important}
+/* Booking: the four promises in one line under the heading */
+#booking .bookingcopy{display:block!important;margin-bottom:20px!important}
+#booking .bookingcopy>*{margin:8px 0 0!important}#booking .bookingcopy>h2{margin:0!important}
+@media(min-width:801px){#booking .bookingcopy .perks{display:flex!important;flex-wrap:wrap;gap:6px 26px;padding:0;margin-top:14px!important}#booking .bookingcopy .perks>*{margin:0!important}}
+.langbar button{border-radius:inherit}[data-theme=beige] .langbar button,[data-theme=sky] .langbar button{border-radius:999px}
+/* Same gap between all cards; buttons in a row of cards on one line */
+.products,#plans .nd-grid3,.reality-grid,.locationgrid,#faq .nd-faq{gap:16px!important}
+#plans .nd-grid3+.nd-grid3{margin-top:16px!important}
+#plans .nd-card{display:flex;flex-direction:column;align-items:flex-start}#plans .nd-card .btn{margin-top:auto!important}#plans .nd-card .nd-priceline{margin-bottom:16px}#plans .nd-card>p{margin-bottom:14px}
+.location{border-width:1px!important;outline-offset:-1px;transform:none!important}
+/* Photo names: a soft shade, no hard-edged blurred bar */
+#inside figcaption,.galleryitem figcaption,.galleryitem span,.galleryitem div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* The closed bag must not throw a shadow onto the page edge */
+.drawer:not(.show){box-shadow:none!important}
+[data-theme=beige] header.nav .bag.acct,[data-theme=sky] header.nav .bag.acct{border-radius:999px!important}
+.aboutact{margin:0!important}
+/* Bottom of the page: name and phone, then links, then the small line */
+@media(min-width:801px){
+  footer .footerinner{display:block!important}footer .footlinks{max-width:none!important;margin-top:14px!important;gap:0 26px!important}
+  footer>.container{position:relative}footer .contactphone{position:absolute;right:0;top:0;margin:0!important;border:0!important;padding:0!important}
+  footer .bottom{margin-top:18px!important}
+}
+[data-theme=beige] .offerline,[data-theme=sky] .offerline{border-radius:24px;background:rgba(255,255,255,.55)}
+footer .themebar button[aria-pressed=true]{background:#fff!important;color:#1A1410!important;border-color:#fff!important}
+@media(min-width:801px){footer>.container{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}footer>.container>*{grid-column:1/-1}
+  footer .footerinner{display:contents!important}footer .footerinner>div:first-child{grid-column:1;grid-row:1}footer .footlinks{grid-column:1/-1;grid-row:2}
+  footer .contactphone{position:static!important;grid-column:2;grid-row:1}}
+@media(max-width:700px){
+  body:has(#booking) .section,#inside.reality-section,#locations,#booking{padding-top:26px!important;padding-bottom:26px!important}
+  #plans .nd-grid3{margin-right:-20px!important;padding-right:20px!important}
+}
