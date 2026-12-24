@@ -37,7 +37,8 @@ const rupee=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 let S=load(),vers=0;
 function norm(s){s.content=s.content||{faq:null,photos:{}};s.content.photos=s.content.photos||{};s.catalog=s.catalog||{};s.catalog.artists=s.catalog.artists||{};
   if(!s.influencers){s.influencers=[{id:"IN-SAMPLE",name:"Sample Influencer",handle:"@sample",platform:"Instagram",phone:"",commission:5,active:true,demo:true}];if(!s.coupons.some(c=>c.code==="SAMPLE10"))s.coupons.push({code:"SAMPLE10",type:"percent",value:10,min:0,scope:"both",until:"",max:0,uses:0,active:true,oncePer:true,influencerId:"IN-SAMPLE",note:"Sample influencer code"})}
-  s.codeVisits=s.codeVisits||[];return s}
+  s.codeVisits=s.codeVisits||[];s.bills=s.bills||[];s.billSeq=s.billSeq||{};s.expenses=s.expenses||[];s.custInfo=s.custInfo||{};
+  s.settings=Object.assign({gstOn:false,gstin:"",gstService:5,gstProduct:18,gstIncl:true,billNote:"Thank you. See you again!"},s.settings);return s}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.ver===VER)return norm(v)}catch(e){}const s=norm(seed());try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
 function save(){vers++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.dispatchEvent(new Event("ndd-demo-changed"))}
 function seed(){
@@ -129,7 +130,7 @@ const visitList=(ids,artistId)=>ids.map(id=>{const s=svcById(id);return s&&{id,d
 
 // ── Money: coupons, gift cards, points, memberships ───────────────────────────
 function user(){return S.session?S.users[S.session]||null:null}
-function isFirst(phone,userId){return !S.bookings.concat(S.orders).some(x=>x.status!=="cancelled"&&!x.demo&&((phone&&clean(x.phone)===clean(phone))||(userId&&x.userId===userId)))}
+function isFirst(phone,userId,exceptId){return !S.bookings.concat(S.orders,deskBills()).some(x=>x.id!==exceptId&&x.status!=="cancelled"&&!x.demo&&((phone&&clean(x.phone)===clean(phone))||(userId&&x.userId===userId)))}
 function checkCoupon(code,scope,subtotal,who){
   code=String(code||"").trim().toUpperCase();if(!code)return {ok:false,msg:""};
   const c=S.coupons.find(x=>x.code===code);if(!c||!c.active)return {ok:false,msg:"That code isn't valid."};
@@ -137,21 +138,72 @@ function checkCoupon(code,scope,subtotal,who){
   if(c.scope!=="both"&&c.scope!==scope)return {ok:false,msg:"That code works for "+(c.scope==="booking"?"bookings":"store orders")+" only."};
   if(c.max&&c.uses>=c.max)return {ok:false,msg:"That code has been fully used."};
   if(subtotal<c.min)return {ok:false,msg:"Spend "+rupee(c.min)+" or more to use "+code+"."};
-  if(c.firstOnly&&!isFirst(who&&who.phone,who&&who.userId))return {ok:false,msg:code+" is for first-time customers."};
-  if(c.oncePer&&S.bookings.concat(S.orders).some(x=>x.coupon===code&&x.status!=="cancelled"&&((who&&who.phone&&clean(x.phone)===clean(who.phone))||(who&&who.userId&&x.userId===who.userId))))return {ok:false,msg:"You have already used "+code+". It works once per customer."};
+  if(c.firstOnly&&!isFirst(who&&who.phone,who&&who.userId,who&&who.exceptId))return {ok:false,msg:code+" is for first-time customers."};
+  if(c.oncePer&&S.bookings.concat(S.orders,deskBills()).some(x=>x.id!==(who&&who.exceptId)&&x.coupon===code&&x.status!=="cancelled"&&((who&&who.phone&&clean(x.phone)===clean(who.phone))||(who&&who.userId&&x.userId===who.userId))))return {ok:false,msg:"You have already used "+code+". It works once per customer."};
   const d=c.type==="percent"?Math.round(subtotal*c.value/100):Math.min(c.value,subtotal);
   return {ok:true,code,discount:d,msg:code+" applied: −"+rupee(d)}}
+// ── Billing (the desk till) ──
+// A bill comes from a booking, a shop order, or a walk-in (no srcId). Its source keeps billId; void bills are kept, never deleted.
+const deskBills=()=>S.bills.filter(b=>!b.void&&!b.srcId);
+const billOf=x=>(x&&x.billId&&S.bills.find(b=>b.id===x.billId&&!b.void))||null;
+const srcOf=d=>!d.srcId?null:(d.srcType==="order"?S.orders:S.bookings).find(x=>x.id===d.srcId)||null;
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const userByPhone=p=>{const k=clean(p);return k.length===10?Object.values(S.users).find(u=>u.phone===k)||null:null};
+// Works out a bill from what is on the screen. Pure: changes nothing. Amounts are in rupees, tax to the paisa, total to the rupee.
+function billCalc(d){
+  const st=S.settings,src=srcOf(d),errors=[],msgs=[],num=v=>{const n=+v;return Number.isFinite(n)?n:NaN};
+  const lines=(d.lines||[]).map(l=>Object.assign({},l,{qty:num(l.qty),price:num(l.price)}));
+  if(!lines.length)errors.push("Add at least one item.");
+  if(lines.some(l=>!String(l.name||"").trim()))errors.push("Give every item a name.");
+  if(lines.some(l=>!(l.qty>=1)||l.qty%1||!(l.price>=0)))errors.push("Check the quantity and price of every item.");
+  lines.forEach(l=>{if(!(l.qty>=0))l.qty=0;if(!(l.price>=0))l.price=0});
+  const sub=r2(lines.reduce((n,l)=>n+l.qty*l.price,0));let left=sub;
+  const cut=n=>{const x=r2(Math.max(0,Math.min(n||0,left)));left=r2(left-x);return x};
+  const member=cut(src&&src.member);
+  let code="",codeCut=0,newCode=false;
+  if(src&&src.coupon){code=src.coupon;codeCut=cut(src.discount)}
+  else if(String(d.code||"").trim()){const c=checkCoupon(d.code,lines.some(l=>l.type!=="product")?"booking":"order",left,{phone:d.phone,userId:src&&src.userId,exceptId:src&&src.id});if(c.ok){code=c.code;codeCut=cut(c.discount);newCode=true;msgs.push(c.msg)}else errors.push(c.msg)}
+  const mv=num(d.manualValue||0);if(!(mv>=0)||(d.manualType==="percent"&&mv>100))errors.push("Check the extra discount.");
+  const manual=cut(d.manualType==="percent"?left*(mv||0)/100:mv||0);
+  const net=left,off=r2(sub-net);
+  // Share the discounts over the lines so each tax rate is charged on what was really paid.
+  let rest=net;lines.forEach((l,i)=>{l.net=i===lines.length-1?r2(rest):sub?r2(l.qty*l.price*net/sub):0;rest-=l.net});
+  const rates={};lines.forEach(l=>{const rate=st.gstOn?+(l.type==="product"?st.gstProduct:st.gstService)||0:0,x=rates[rate]=rates[rate]||{rate,amount:0};x.amount+=l.net});
+  const taxes=Object.values(rates).map(x=>{const taxable=st.gstIncl?r2(x.amount/(1+x.rate/100)):r2(x.amount),tax=st.gstIncl?r2(x.amount-taxable):r2(x.amount*x.rate/100);return {rate:x.rate,taxable,tax}}).filter(x=>x.tax>0);
+  const tax=r2(taxes.reduce((n,x)=>n+x.tax,0)),raw=r2(net+(st.gstIncl?0:tax)),amount=Math.round(raw),roundOff=r2(amount-raw);
+  let pay=amount;const use=n=>{const x=Math.max(0,Math.min(n||0,pay));pay=r2(pay-x);return x};
+  const oldGift=use(src&&src.gift),oldPoints=use((src&&src.points||0)*st.pointValue);
+  const u=userByPhone(d.phone);let points=0;
+  if(d.usePoints&&u&&u.points>=st.pointsMin&&st.pointValue>0){points=Math.max(0,Math.min(u.points,Math.floor(amount*st.maxPointsPct/100/st.pointValue)-(src&&src.points||0),Math.floor(pay/st.pointValue)));use(points*st.pointValue)}
+  let gift=0,giftCode="";
+  if(String(d.giftCode||"").trim()){const g=S.giftcards.find(x=>x.code===String(d.giftCode).trim().toUpperCase());if(g&&g.balance>0){gift=use(g.balance);giftCode=g.code}else errors.push("Gift card not found or empty.")}
+  const total=pay,prepaid=src&&src.pay==="online"&&src.paid?src.total||0:0,refund=r2(Math.max(0,prepaid-total)),payable=r2(Math.max(0,total-prepaid));
+  const got={cash:0,upi:0,card:0};Object.keys(got).forEach(k=>{const n=num((d.pay||{})[k]||0);if(!(n>=0))errors.push("Check the payment amounts.");else got[k]=r2(n)});
+  const other=r2(got.upi+got.card);if(other>payable)errors.push("UPI and card add up to more than the bill.");
+  const cash=r2(Math.max(0,Math.min(got.cash,payable-other))),change=r2(Math.max(0,got.cash-cash)),due=r2(Math.max(0,payable-other-cash));
+  return {lines,sub,member,code,newCode,codeCut,manual,off,net,taxes,tax,amount,roundOff,gift,giftCode,oldGift,points,oldPoints,total,prepaid,refund,payable,cash,upi:got.upi,card:got.card,change,due,errors:[...new Set(errors)],msgs,user:u}}
+// GST wants one unbroken series per branch and financial year (April to March): RR/26-27/0001
+function billNo(branch,iso){const y=+iso.slice(0,4)-(+iso.slice(5,7)<4?1:0),k=(branch==="RR Nagar"?"RR":"NB")+"/"+String(y).slice(2)+"-"+String(y+1).slice(2);S.billSeq[k]=(S.billSeq[k]||0)+1;return k+"/"+String(S.billSeq[k]).padStart(4,"0")}
+// Every sale once: the bill if there is one, otherwise the completed booking or the shop order. All analysis reads this.
+function salesList(branch){const share=(total,net,l)=>net?total*l/net:0,ok=x=>!branch||x.branch===branch,L=[];
+  S.bills.filter(b=>!b.void&&ok(b)).forEach(b=>{const s=srcOf(b),at=new Date(b.created);L.push({kind:"bill",id:b.id,day:b.day,min:b.srcType==="order"?null:s&&s.time!=null?s.time:at.getHours()*60,branch:b.branch,phone:b.phone,name:b.name,total:b.total,cut:b.discount,due:b.due,parts:b.lines.map(l=>({type:l.type,name:l.name,staffId:l.staffId,qty:l.qty,v:share(b.total,b.net,l.net)}))})});
+  S.bookings.filter(b=>b.status==="completed"&&!billOf(b)&&ok(b)).forEach(b=>{const ps=partsOf(b),sum=ps.reduce((n,p)=>n+(p.price||0),0);L.push({kind:"booking",id:b.id,day:b.date,min:b.time,branch:b.branch,phone:clean(b.phone),name:b.name,total:b.total,cut:b.discount||0,due:0,parts:ps.map(p=>({type:"service",name:p.serviceName,staffId:p.artistId,qty:1,v:share(b.total,sum,p.price||0)}))})});
+  S.orders.filter(o=>o.status!=="cancelled"&&!billOf(o)&&ok(o)).forEach(o=>{const sum=o.lines.reduce((n,l)=>n+l.qty*l.price,0);L.push({kind:"order",id:o.id,day:o.created.slice(0,10),min:null,branch:o.branch,phone:clean(o.phone),name:o.name,total:o.total,cut:o.discount||0,due:0,parts:o.lines.map(l=>({type:"product",name:l.name,staffId:"",qty:l.qty,v:share(o.total,sum,l.qty*l.price)}))})});
+  return L.sort((a,b)=>a.day.localeCompare(b.day))}
+const dayGap=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+function moveStock(lines,sign){lines.filter(l=>l.type==="product"&&l.id&&!l.src).forEach(l=>{const p=base().products.find(x=>x.id===l.id);if(p&&p.stock!=null){S.catalog.products[p.id]=Object.assign(S.catalog.products[p.id]||{},{stock:p.stock+sign*l.qty});vers++}})}
+
 // ── Influencers: a coupon with influencerId belongs to that influencer; bookings and orders keep the id ──
 const codeOwner=code=>{const c=code&&S.coupons.find(x=>x.code===code);return (c&&c.influencerId)||""};
 const influencerOf=x=>{const id=x.influencerId||codeOwner(x.coupon);return id?S.influencers.find(i=>i.id===id)||null:null};
 // Every booking/order made with an influencer's code between two days (by the day the code was used).
 function influencerUses(branch,from,to,infId){
-  const all=S.bookings.concat(S.orders).filter(x=>x.status!=="cancelled").sort((a,b)=>a.created.localeCompare(b.created));
+  const all=S.bookings.concat(S.orders,deskBills()).filter(x=>x.status!=="cancelled").sort((a,b)=>a.created.localeCompare(b.created));
   const firstRef=new Map();all.forEach(x=>{const k=clean(x.phone);if(k&&!firstRef.has(k))firstRef.set(k,x.id)});
   const row=(x,kind)=>{const inf=influencerOf(x);if(!inf||(infId&&inf.id!==infId)||(branch&&x.branch!==branch))return null;const day=localDate(new Date(x.created));if(day<from||day>to)return null;
-    const bill=kind==="booking"?x.price:x.subtotal,net=bill-(x.discount||0)-(x.member||0),done=x.status==="completed"||x.status==="collected",lost=x.status==="cancelled"||x.status==="noshow";
-    return {ref:x.id,kind,influencer:inf,code:x.coupon,day,at:x.created,visit:x.date||"",name:x.name,phone:clean(x.phone),email:x.email||"",branch:x.branch,what:kind==="booking"?partsOf(x).map(p=>p.serviceName).join(" + "):x.lines.map(l=>l.qty+"× "+l.name).join(", "),bill,discount:x.discount||0,net,status:x.status,done,lost,isNew:firstRef.get(clean(x.phone))===x.id,commission:done?net*(inf.commission||0)/100:0,demo:!!x.demo}};
-  return S.bookings.map(b=>row(b,"booking")).concat(S.orders.map(o=>row(o,"order"))).filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at))}
+    const bl=kind==="bill"?x:billOf(x),bill=bl?bl.sub:kind==="booking"?x.price:x.subtotal,net=bl?bl.net:bill-(x.discount||0)-(x.member||0),done=x.status==="completed"||x.status==="collected",lost=x.status==="cancelled"||x.status==="noshow";
+    return {ref:x.id,kind,influencer:inf,code:x.coupon,day,at:x.created,visit:x.date||"",name:x.name,phone:clean(x.phone),email:x.email||"",branch:x.branch,what:kind==="bill"?x.lines.map(l=>l.name).join(" + "):kind==="booking"?partsOf(x).map(p=>p.serviceName).join(" + "):x.lines.map(l=>l.qty+"× "+l.name).join(", "),bill,discount:bl?r2(bl.codeCut+bl.manual):x.discount||0,net,status:x.status,done,lost,isNew:firstRef.get(clean(x.phone))===x.id,commission:done?net*(inf.commission||0)/100:0,demo:!!x.demo}};
+  return S.bookings.map(b=>row(b,"booking")).concat(S.orders.map(o=>row(o,"order")),deskBills().map(b=>row(b,"bill"))).filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at))}
 function giftBalance(code){const g=S.giftcards.find(x=>x.code===String(code||"").trim().toUpperCase());return g?g.balance:null}
 function myPoints(u){return u?u.points||0:0}
 function membershipFor(who,svc){
@@ -177,6 +229,82 @@ const fmtTime=m=>SalonData.clock(m);
 // ── Public API ────────────────────────────────────────────────────────────────
 const staffNames=b=>[...new Set(partsOf(b).map(p=>(base().artists.find(a=>a.id===p.artistId)||{}).name).filter(Boolean))].join(" & ");
 const API={
+  // —— analysis, customer cards, expenses
+  insights(branch,from,to){const all=salesList(branch),inn=all.filter(s=>s.day>=from&&s.day<=to),n=dayGap(from,to)+1,pf=addDays(from,-n),pt=addDays(from,-1),prev=all.filter(s=>s.day>=pf&&s.day<=pt);
+    const first={};all.forEach(s=>{if(s.phone&&!first[s.phone])first[s.phone]=s.day});
+    const sum=l=>l.reduce((t,s)=>t+s.total,0),basic=(l,f)=>{const ph=[...new Set(l.map(s=>s.phone).filter(Boolean))],nw=ph.filter(p=>first[p]>=f).length;return {sales:Math.round(sum(l)),count:l.length,avg:l.length?Math.round(sum(l)/l.length):0,people:ph.length,fresh:nw,back:ph.length-nw}};
+    const days={},week=[0,1,2,3,4,5,6].map(()=>({days:0,sales:0})),hours={},svc={},prd={},other={},staff={},br={},ppl={};
+    for(let d=from;d<=to;d=addDays(d,1)){days[d]={sales:0,n:0};if(d<=today())week[new Date(d+"T12:00:00").getDay()].days++}
+    inn.forEach(s=>{days[s.day].sales+=s.total;days[s.day].n++;week[new Date(s.day+"T12:00:00").getDay()].sales+=s.total;if(s.min!=null){const h=Math.floor(s.min/60);hours[h]=(hours[h]||0)+1}br[s.branch]=(br[s.branch]||0)+s.total;
+      if(s.phone){const p=ppl[s.phone]=ppl[s.phone]||{phone:s.phone,name:s.name,n:0,rev:0};p.n++;p.rev+=s.total;p.name=s.name||p.name}
+      s.parts.forEach(p=>{const to2=p.type==="product"?prd:p.type==="other"?other:svc;to2[p.name]=to2[p.name]||{n:0,rev:0};to2[p.name].n+=p.qty;to2[p.name].rev+=p.v;if(p.type==="service"){const k=p.staffId&&p.staffId!=="walk-in"?p.staffId:"";staff[k]=staff[k]||{n:0,rev:0};staff[k].n+=p.qty;staff[k].rev+=p.v}})});
+    return {n,prevFrom:pf,prevTo:pt,now:basic(inn,from),prev:basic(prev,pf),hasPrev:prev.length>0,days,week,hours,svc,prd,other,staff,branches:br,top:Object.values(ppl).sort((a,b)=>b.rev-a.rev).slice(0,8),cut:Math.round(inn.reduce((t,s)=>t+s.cut,0)),due:r2(inn.reduce((t,s)=>t+s.due,0)),expenses:r2(API.expenses(branch,from,to).reduce((t,e)=>t+e.amount,0)),takings:API.takings(branch,from,to)}},
+  // Came before, but not in the last `gap` days, and nothing booked ahead.
+  lapsed(branch,gap){const m={},t=today();salesList(branch).forEach(s=>{if(!s.phone||s.day>t)return;const c=m[s.phone]=m[s.phone]||{phone:s.phone,n:0,rev:0};c.n++;c.rev+=s.total;c.last=s.day;c.name=s.name||c.name;c.what=s.parts.map(p=>p.name).join(" + ")});
+    const ahead=new Set(S.bookings.filter(b=>b.status==="booked"&&b.date>=t).map(b=>clean(b.phone)));return Object.values(m).filter(c=>dayGap(c.last,t)>gap&&!ahead.has(c.phone)).map(c=>Object.assign(c,{ago:dayGap(c.last,t)})).sort((a,b)=>b.rev-a.rev)},
+  customerCard(phone,branch){const k=clean(phone),L=salesList(branch).filter(s=>s.phone===k).reverse(),u=userByPhone(k),fav={};L.forEach(s=>s.parts.forEach(p=>{if(p.type==="service")fav[p.name]=(fav[p.name]||0)+p.qty}));const bk=S.bookings.filter(b=>clean(b.phone)===k&&(!branch||b.branch===branch));
+    return {phone:k,name:(L.find(s=>s.name)||bk.find(b=>b.name)||u||{}).name||"",visits:L.length,spent:Math.round(L.reduce((n,s)=>n+s.total,0)),avg:L.length?Math.round(L.reduce((n,s)=>n+s.total,0)/L.length):0,due:r2(L.reduce((n,s)=>n+s.due,0)),fav:(Object.entries(fav).sort((a,b)=>b[1]-a[1])[0]||[""])[0],points:u?u.points:0,sales:L,next:bk.filter(b=>b.status==="booked"&&b.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)),missed:bk.filter(b=>b.status==="noshow").length,info:Object.assign({note:"",bday:""},S.custInfo[k])}},
+  saveCustomerInfo(phone,p){const k=clean(phone);if(k.length<10)return {ok:false,msg:"No mobile number."};if(p.bday&&!/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(p.bday))return {ok:false,msg:"Choose both the day and the month."};S.custInfo[k]={note:String(p.note||"").trim().slice(0,300),bday:p.bday||""};save();return {ok:true}},
+  birthdays(branch,ahead){const t=today(),known=new Map(API.customers(branch).map(c=>[c.phone,c.name])),L=[];for(let i=0;i<=ahead;i++){const d=addDays(t,i);Object.keys(S.custInfo).forEach(k=>{if(S.custInfo[k].bday===d.slice(5)&&known.has(k))L.push({phone:k,name:known.get(k),day:d,ago:i})})}return L},
+  expenses:(branch,from,to)=>S.expenses.filter(e=>(!branch||e.branch===branch)&&e.day>=from&&e.day<=to).sort((a,b)=>b.day.localeCompare(a.day)),
+  addExpense(e,by){const n=r2(+e.amount);if(!(n>0))return {ok:false,msg:"Enter the amount."};if(!/^\d{4}-\d\d-\d\d$/.test(e.day||"")||e.day>today())return {ok:false,msg:"Choose today or an earlier date."};S.expenses.push({id:uid("EX"),day:e.day,branch:e.branch,cat:e.cat,note:String(e.note||"").trim(),amount:n,method:e.method,by:by||""});save();return {ok:true}},
+  removeExpense(id){S.expenses=S.expenses.filter(e=>e.id!==id);save()},
+  hasSampleSales:()=>S.bills.some(b=>b.demo),
+  clearSampleSales(){S.bills=S.bills.filter(b=>!b.demo);S.expenses=S.expenses.filter(e=>!e.demo);save()},
+  // 60 days of invented bills up to yesterday, so the charts can be shown before the salon has real ones. Numbers start with 0: nobody can be messaged.
+  addSampleSales(){if(API.hasSampleSales())return;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)],t=today(),c=base(),names=["Asha","Meera","Ravi","Kiran","Divya","Suma","Arjun","Neha","Pooja","Vikram","Lakshmi","Anil"];let no=0;
+    const svcs=c.services.filter(s=>s.active!==false),prds=c.products.filter(p=>p.active!==false);
+    for(let i=60;i>=1;i--){const day=addDays(t,-i),dow=new Date(day+"T12:00:00").getDay(),n=Math.round([7,2,2,3,3,5,8][dow]*(i<=30?1.15:1)*(.7+rnd()*.6));
+      for(let j=0;j<n;j++){const br=rnd()<.6?BRANCHES[0]:BRANCHES[1],who=1+Math.floor(rnd()*rnd()*70),lines=[],add=l=>lines.push(Object.assign({id:"",qty:1,src:true,staffId:""},l,{net:l.price}));
+        for(let k=0;k<(rnd()<.3?2:1);k++){let s=pick(svcs);if((SalonData.priceFor(s,br)||0)>3000&&rnd()<.9)s=svcs[0];const team=c.artists.filter(a=>a.active!==false&&(!a.branches||!a.branches.length||a.branches.includes(br))&&(!a.skills||!a.skills.length||a.skills.includes(s.id)));add({type:"service",name:s.name,staffId:team.length?pick(team).id:"",price:SalonData.priceFor(s,br)||0})}
+        if(rnd()<.22){const p=pick(prds);add({type:"product",name:p.name,price:p.amount||0})}
+        const tot=lines.reduce((x,l)=>x+l.price,0),hr=pick([10,11,11,12,14,15,16,17,17,18,18,18,19,19]),at=new Date(day+"T12:00:00");at.setHours(hr,Math.floor(rnd()*60));
+        S.bills.push({id:"SAMPLE-"+String(++no).padStart(3,"0"),demo:true,srcType:"",srcId:"",branch:br,name:names[who%names.length]+" (sample "+who+")",phone:String(who).padStart(10,"0"),email:"",userId:null,created:at.toISOString(),day,by:"Sample",lines,sub:tot,member:0,coupon:"",influencerId:"",codeCut:0,newCode:false,manual:0,discount:0,net:tot,gst:null,taxes:[],tax:0,roundOff:0,amount:tot,gift:0,giftCode:"",oldGift:0,points:0,oldPoints:0,total:tot,prepaid:0,refund:0,payments:tot?[{method:pick(["upi","upi","upi","cash","cash","card"]),amount:tot,day}]:[],change:0,due:0,paid:true,status:"completed"})}
+      if(i%15===5)BRANCHES.forEach((b,k)=>S.expenses.push({id:"EX-S"+i+k,demo:true,day,branch:b,cat:i%30===20?"Rent":"Stock",note:"Sample",amount:i%30===20?25000:6000,method:"upi",by:"Sample"}))}
+    save()},
+  // —— billing
+  billCalc,billOf,
+  bills:(branch,from,to)=>S.bills.filter(b=>(!branch||b.branch===branch)&&b.day>=from&&b.day<=to).sort((a,b)=>b.created.localeCompare(a.created)),
+  bill:id=>S.bills.find(b=>b.id===id)||null,
+  // Money received between two days, by the day it came in (a due paid later counts on that later day).
+  takings(branch,from,to){const t={cash:0,upi:0,card:0,online:0};S.bills.filter(b=>!b.void&&(!branch||b.branch===branch)).forEach(b=>b.payments.forEach(p=>{if(p.day>=from&&p.day<=to)t[p.method]=r2(t[p.method]+p.amount)}));return t},
+  billDraft(type,id){const x=(type==="order"?S.orders:S.bookings).find(y=>y.id===id);if(!x)return null;
+    return {srcType:type,srcId:id,branch:x.branch,name:x.name,phone:x.phone,email:x.email||"",code:"",manualType:"flat",manualValue:0,giftCode:"",usePoints:false,pay:{},
+      lines:type==="order"?x.lines.map(l=>({type:"product",id:l.id,name:l.name,qty:l.qty,price:l.price,src:true})):partsOf(x).map((p,i)=>({type:"service",id:p.serviceId,name:p.serviceName,staffId:p.artistId==="walk-in"?"":p.artistId,qty:1,price:p.price||0,src:true,part:i}))}},
+  createBill(d,by){
+    const src=srcOf(d);if(d.srcId&&!src)return {ok:false,msg:"That booking or order was not found."};if(src&&billOf(src))return {ok:false,msg:"Already billed: "+src.billId+"."};if(src&&(src.status==="cancelled"||src.status==="noshow"))return {ok:false,msg:"This one is "+src.status+"."};
+    const c=billCalc(d),phone=clean(d.phone);if(c.errors.length)return {ok:false,msg:c.errors[0]};
+    if(c.due>0&&(!String(d.name||"").trim()||phone.length<10))return {ok:false,msg:rupee(c.due)+" is still unpaid. Take the full amount, or add a name and mobile to keep it as due."};
+    if(d.phone&&phone.length<10)return {ok:false,msg:"Enter a 10-digit mobile number, or leave it empty."};
+    const need={};c.lines.filter(l=>l.type==="product"&&l.id&&!l.src).forEach(l=>need[l.id]=(need[l.id]||0)+l.qty);
+    for(const id in need){const p=base().products.find(x=>x.id===id);if(p&&p.stock!=null&&p.stock<need[id])return {ok:false,msg:p.name+": only "+p.stock+" in stock."}}
+    const day=today(),st=S.settings,id=billNo(d.branch,day),cp=c.newCode&&S.coupons.find(x=>x.code===c.code);
+    const pays=[["online",c.prepaid],["cash",c.cash],["upi",c.upi],["card",c.card],["cash",-c.refund]].filter(p=>p[1]).map(p=>({method:p[0],amount:p[1],day}));
+    const b={id,srcType:src?d.srcType:"",srcId:src?src.id:"",branch:d.branch,name:String(d.name||"").trim(),phone,email:d.email||"",userId:src?src.userId:c.user?c.user.id:null,created:new Date().toISOString(),day,by:by||"",
+      lines:c.lines.map(l=>({type:l.type,id:l.id||"",name:l.name,staffId:l.staffId||"",qty:l.qty,price:l.price,net:l.net,src:!!l.src})),sub:c.sub,member:c.member,coupon:c.code,influencerId:codeOwner(c.code),codeCut:c.codeCut,newCode:c.newCode,manual:c.manual,discount:r2(c.codeCut+c.manual),net:c.net,
+      gst:st.gstOn?{gstin:st.gstin,incl:!!st.gstIncl}:null,taxes:c.taxes,tax:c.tax,roundOff:c.roundOff,amount:c.amount,gift:c.gift,giftCode:c.giftCode,oldGift:c.oldGift,points:c.points,oldPoints:c.oldPoints,total:c.total,prepaid:c.prepaid,refund:c.refund,payments:pays,change:c.change,due:c.due,paid:!c.due,status:"completed"};
+    moveStock(b.lines,-1);if(cp)cp.uses++;
+    if(c.gift){const g=S.giftcards.find(x=>x.code===c.giftCode);g.balance=r2(g.balance-c.gift)}if(c.points)c.user.points-=c.points;
+    S.bills.push(b);
+    if(src){b.prev=JSON.parse(JSON.stringify({price:src.price,subtotal:src.subtotal,discount:src.discount,total:src.total,paid:src.paid,coupon:src.coupon,influencerId:src.influencerId||"",status:src.status,items:src.items||null,earned:src.earned||0}));
+      src.billId=id;src.total=c.total;src.coupon=c.code;src.influencerId=b.influencerId;if(c.newCode)src.discount=c.codeCut;
+      if(d.srcType==="booking"){const own=c.lines.filter(l=>l.src);if(src.items)own.forEach(l=>{if(src.items[l.part])src.items[l.part].price=l.price});src.price=own.reduce((n,l)=>n+l.price*l.qty,0);if(src.status!=="completed")API.setBookingStatus(src.id,"completed")}
+      else if(src.status!=="collected")API.setOrderStatus(src.id,"collected");
+      src.paid=b.paid}
+    else if(c.user){const earn=Math.floor(c.total*st.pointsPerHundred/100);c.user.points+=earn;b.earned=earn}
+    if(phone)notify("whatsapp","+91"+phone,"Bill "+id+" from New Duke & Duchess, "+b.branch+": "+rupee(b.amount)+(b.due?". Due: "+rupee(b.due):". Paid")+". Thank you.",{ref:id});
+    save();return {ok:true,bill:b,change:c.change}},
+  payDue(id,method,amount){const b=API.bill(id);amount=r2(+amount);if(!b||b.void||!["cash","upi","card"].includes(method))return {ok:false,msg:"Not found."};if(!(amount>0)||amount>b.due)return {ok:false,msg:"Enter an amount up to "+rupee(b.due)+"."};
+    b.payments.push({method,amount,day:today()});b.due=r2(b.due-amount);b.paid=!b.due;const s=srcOf(b);if(s)s.paid=b.paid;save();return {ok:true,bill:b}},
+  // Puts everything back as it was before the bill. The number stays used, as a cancelled bill.
+  voidBill(id,reason,by){const b=API.bill(id);if(!b||b.void)return {ok:false,msg:"Already cancelled."};if(!String(reason||"").trim())return {ok:false,msg:"Write a reason."};
+    b.void={reason:String(reason).trim(),by:by||"",at:new Date().toISOString()};moveStock(b.lines,1);
+    if(b.newCode){const c=S.coupons.find(x=>x.code===b.coupon);if(c&&c.uses>0)c.uses--}
+    if(b.gift){const g=S.giftcards.find(x=>x.code===b.giftCode);if(g)g.balance=r2(g.balance+b.gift)}
+    const s=srcOf(b),u=userByPhone(b.phone);if(b.points&&u)u.points+=b.points;
+    if(b.earned&&u)u.points=Math.max(0,u.points-b.earned);
+    if(s&&b.prev){const extra=(s.earned||0)-b.prev.earned,su=s.userId?S.users[s.userId]:u;if(extra>0&&su)su.points=Math.max(0,su.points-extra);Object.keys(b.prev).forEach(k=>{if(b.prev[k]===undefined||b.prev[k]===null)delete s[k];else s[k]=b.prev[k]});delete s.billId}
+    save();return {ok:true}},
   // —— influencers
   influencers:()=>S.influencers.slice(),
   influencerOf,influencerUses,
@@ -348,15 +476,17 @@ const API={
   messages:()=>S.notifications.slice(),
   customers(branch){const m=new Map();const add=(x,kind)=>{const k=clean(x.phone);if(!k)return;let c=m.get(k);if(!c){c={phone:k,name:x.name,email:x.email||"",bookings:0,orders:0,spent:0,last:"",branches:new Set(),via:new Set()};m.set(k,c)}
       c.name=c.name||x.name;c.email=c.email||x.email||"";if(kind==="b")c.bookings++;else c.orders++;if(x.status!=="cancelled"&&(x.paid||x.status==="completed"||x.status==="collected"))c.spent+=x.total||0;const d=(x.date||x.created||"").slice(0,10);if(d>c.last)c.last=d;c.branches.add(x.branch);const inf=influencerOf(x);if(inf&&x.status!=="cancelled")c.via.add(inf.name)};
-    S.bookings.filter(b=>!b.demo&&(!branch||b.branch===branch)).forEach(b=>add(b,"b"));S.orders.filter(o=>!branch||o.branch===branch).forEach(o=>add(o,"o"));
+    S.bookings.filter(b=>!b.demo&&(!branch||b.branch===branch)).forEach(b=>add(b,"b"));S.orders.filter(o=>!branch||o.branch===branch).forEach(o=>add(o,"o"));deskBills().filter(b=>!branch||b.branch===branch).forEach(b=>add(b,"b"));
     Object.values(S.users).forEach(u=>{if(u.phone&&!m.has(u.phone)&&!branch)m.set(u.phone,{phone:u.phone,name:u.name,email:u.email,bookings:0,orders:0,spent:0,last:u.created.slice(0,10),branches:new Set()});const c=m.get(u.phone);if(c)c.points=u.points});
     return [...m.values()].map(c=>Object.assign(c,{branches:[...c.branches].join(" · "),via:[...(c.via||[])].join(" · ")})).sort((a,b)=>b.last.localeCompare(a.last))},
   report(branch,from,to){
     const inR=d=>d>=from&&d<=to,ok=b=>(!branch||b.branch===branch);
     const bs=S.bookings.filter(b=>ok(b)&&inR(b.date)),os=S.orders.filter(o=>ok(o)&&inR(o.created.slice(0,10)));
-    const rev=bs.filter(b=>b.status==="completed").reduce((n,b)=>n+b.total,0),orev=os.filter(o=>o.status!=="cancelled").reduce((n,o)=>n+o.total,0);
-    const svc={},prd={};bs.filter(b=>b.status!=="cancelled").forEach(b=>{const ps=partsOf(b);let left=b.total;ps.forEach((p,k)=>{const n=p.serviceName;svc[n]=svc[n]||{n:0,rev:0};svc[n].n++;const share=k===ps.length-1?left:b.price?Math.round(b.total*p.price/b.price):0;svc[n].rev+=share;left-=share})});
-    os.filter(o=>o.status!=="cancelled").forEach(o=>o.lines.forEach(l=>{prd[l.name]=prd[l.name]||{n:0,rev:0};prd[l.name].n+=l.qty;prd[l.name].rev+=l.qty*l.price}));
+    // Anything billed is counted from its bill (what was really charged), the rest from the booking or order.
+    let rev=bs.filter(b=>b.status==="completed"&&!billOf(b)).reduce((n,b)=>n+b.total,0),orev=os.filter(o=>o.status!=="cancelled"&&!billOf(o)).reduce((n,o)=>n+o.total,0);
+    const svc={},prd={};S.bills.filter(b=>!b.void&&ok(b)&&inR(b.day)).forEach(b=>b.lines.forEach(l=>{const v=b.net?b.total*l.net/b.net:0,to=l.type==="product"?prd:svc;if(l.type==="product")orev+=v;else rev+=v;to[l.name]=to[l.name]||{n:0,rev:0};to[l.name].n+=l.qty;to[l.name].rev+=v}));rev=Math.round(rev);orev=Math.round(orev);
+    bs.filter(b=>b.status!=="cancelled"&&!billOf(b)).forEach(b=>{const ps=partsOf(b);let left=b.total;ps.forEach((p,k)=>{const n=p.serviceName;svc[n]=svc[n]||{n:0,rev:0};svc[n].n++;const share=k===ps.length-1?left:b.price?Math.round(b.total*p.price/b.price):0;svc[n].rev+=share;left-=share})});
+    os.filter(o=>o.status!=="cancelled"&&!billOf(o)).forEach(o=>o.lines.forEach(l=>{prd[l.name]=prd[l.name]||{n:0,rev:0};prd[l.name].n+=l.qty;prd[l.name].rev+=l.qty*l.price}));
     const days={};for(let d=from;d<=to;d=addDays(d,1))days[d]=0;bs.filter(b=>b.status!=="cancelled").forEach(b=>{days[b.date]++});
     // Stylist utilisation: booked minutes ÷ working minutes in the range
     const util=base().artists.filter(a=>a.active!==false).map(a=>{let work=0,booked=0;
