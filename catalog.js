@@ -10,20 +10,22 @@ const BRANCH_IDS=["RR Nagar","Nagarabhavi"];
 const DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
 const everyDay=(open,close)=>DAYS.map(()=>({open,close}));
 const defaults={
+  // from:true shows "From ₹…" (the final price depends on hair length or the look).
+  // enquire:true means people talk to the salon first; it can't be booked online.
   services:[
-    {id:"haircut",name:"Haircut & styling",category:"Hair",duration:60,price:"₹499",amount:499},
-    {id:"colour",name:"Hair colouring & highlights",category:"Hair",duration:120,price:"₹2,499",amount:2499},
-    {id:"keratin",name:"Keratin treatment",category:"Hair",duration:120,price:"₹3,999",amount:3999,prices:{"Nagarabhavi":3699}},
-    {id:"beard",name:"Beard grooming",category:"Hair",duration:30,price:"₹199",amount:199},
-    {id:"kids",name:"Kids haircut",category:"Hair",duration:30,price:"₹299",amount:299},
-    {id:"hairspa",name:"Hair spa",category:"Hair",duration:60,price:"₹799",amount:799},
-    {id:"facial",name:"Facial care",category:"Skin",duration:60,price:"₹1,299",amount:1299,prices:{"Nagarabhavi":1199}},
-    {id:"skincare",name:"Skin consultation",category:"Skin",duration:30,price:"₹299",amount:299},
-    {id:"manicure",name:"Manicure",category:"Nails",duration:45,price:"₹599",amount:599},
-    {id:"pedicure",name:"Pedicure",category:"Nails",duration:45,price:"₹699",amount:699},
-    {id:"bridal",name:"Bridal grooming",category:"More",duration:120,price:"₹14,999",amount:14999},
-    {id:"makeup",name:"Makeup",category:"More",duration:60,price:"₹1,999",amount:1999},
-    {id:"makeover",name:"Complete makeover",category:"More",duration:180,price:"₹4,999",amount:4999}
+    {id:"haircut",name:"Haircut & styling",category:"Hair",duration:60,price:"₹499",amount:499,description:"Cut and styling, for men and women"},
+    {id:"beard",name:"Beard grooming",category:"Hair",duration:30,price:"₹199",amount:199,description:"Trim and shape"},
+    {id:"kids",name:"Kids haircut",category:"Hair",duration:30,price:"₹299",amount:299,description:"For boys and girls"},
+    {id:"hairspa",name:"Hair spa",category:"Hair",duration:60,price:"₹799",amount:799,description:"Head massage and a treatment for dry or rough hair"},
+    {id:"colour",name:"Hair colouring & highlights",category:"Hair",duration:120,price:"₹2,499",amount:2499,from:true,description:"New colour, streaks or grey cover"},
+    {id:"keratin",name:"Keratin treatment",category:"Hair",duration:120,price:"₹3,999",amount:3999,from:true,prices:{"Nagarabhavi":3699},description:"Makes frizzy hair smoother and easier to manage"},
+    {id:"facial",name:"Facial care",category:"Skin",duration:60,price:"₹1,299",amount:1299,prices:{"Nagarabhavi":1199},description:"Cleaning, massage and a mask for your face"},
+    {id:"skincare",name:"Skin consultation",category:"Skin",duration:30,price:"₹299",amount:299,description:"Talk about your skin before you choose a treatment"},
+    {id:"manicure",name:"Manicure",category:"Nails",duration:45,price:"₹599",amount:599,description:"Nail shaping and care for your hands"},
+    {id:"pedicure",name:"Pedicure",category:"Nails",duration:45,price:"₹699",amount:699,description:"Nail shaping and care for your feet"},
+    {id:"makeup",name:"Makeup",category:"More",duration:60,price:"₹1,999",amount:1999,description:"For parties, functions and photos"},
+    {id:"makeover",name:"Complete makeover",category:"More",duration:180,price:"₹4,999",amount:4999,from:true,enquire:true,description:"Tell us the look you want and we plan it with you"},
+    {id:"bridal",name:"Bridal grooming",category:"More",duration:120,price:"₹14,999",amount:14999,from:true,enquire:true,description:"Tell us your wedding date and we plan it with you"}
   ],
   artists:[
     {id:"sample-hair",name:"Sample Hair Artist",role:"Hair specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-hair.webp",branches:["RR Nagar","Nagarabhavi"],capabilities:["haircut","colour","keratin","beard","kids","hairspa"]},
@@ -31,9 +33,9 @@ const defaults={
     {id:"sample-nails",name:"Sample Nail Artist",role:"Nail specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-nails.webp",branches:["Nagarabhavi"],capabilities:["manicure","pedicure"]}
   ],
   products:[
-    {id:"sample-shampoo",name:"Everyday Shampoo",category:"Hair care",amount:449,price:"₹449",stock:24,description:"Sample product. Replace with the salon's actual shampoo.",photo:"assets/product-shampoo.webp"},
-    {id:"sample-conditioner",name:"Softness Conditioner",category:"Hair care",amount:499,price:"₹499",stock:18,description:"Sample product. Replace with the salon's actual conditioner.",photo:"assets/product-conditioner.webp"},
-    {id:"sample-skin",name:"Daily Skin Ritual",category:"Skin care",amount:899,price:"₹899",stock:12,description:"Sample product. Replace with the salon's actual skincare.",photo:"assets/product-skin.webp"}
+    {id:"sample-shampoo",name:"Everyday Shampoo",category:"Hair care",amount:449,price:"₹449",stock:24,description:"Shampoo for everyday washing.",photo:"assets/product-shampoo.webp"},
+    {id:"sample-conditioner",name:"Softness Conditioner",category:"Hair care",amount:499,price:"₹499",stock:18,description:"Conditioner to use after shampoo.",photo:"assets/product-conditioner.webp"},
+    {id:"sample-skin",name:"Daily Skin Cream",category:"Skin care",amount:899,price:"₹899",stock:12,description:"Cream for daily skin care.",photo:"assets/product-skin.webp"}
   ],
   offers:[],
   // Opening hours in minutes after midnight, Sunday first. null = closed that day.
@@ -162,5 +164,11 @@ async function refresh(link,opts){const preview=!!(opts&&opts.preview),id=link?i
 
 // Price of a service at one branch (a number), or null when it is "on request".
 function priceFor(svc,branch){if(!svc)return null;const p=svc.prices&&svc.prices[branch];return p||svc.amount||null}
-window.SalonData={priceFor,load,refresh,idFrom,dayInfo,clock,escapeHTML,localDate,money,sheetUrl:SHEET_URL,tabs:TABS,defaults:copy(defaults)};
+// Built-in stand-ins (people, products) stay marked as samples until the owner renames them.
+function isSample(x){return !!x&&/^sample-/.test(x.id||"")&&defaults.artists.concat(defaults.products).some(d=>d.id===x.id&&d.name===x.name)}
+// "1 hour 30 min", the same words on every page.
+function durText(m){return m<60?m+" min":Math.floor(m/60)+(m<120?" hour":" hours")+(m%60?" "+m%60+" min":"")}
+// An Indian mobile number as 10 digits, or "" when it can't be one (0000000000, 1234567890…).
+function mobile(v){let d=String(v||"").replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d[0]==="0")d=d.slice(1);return /^[6-9]\d{9}$/.test(d)&&!/^(\d)\1{9}$/.test(d)?d:""}
+window.SalonData={isSample,durText,mobile,priceFor,load,refresh,idFrom,dayInfo,clock,escapeHTML,localDate,money,sheetUrl:SHEET_URL,tabs:TABS,defaults:copy(defaults)};
 })();

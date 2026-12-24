@@ -1,0 +1,125 @@
+/* Loaded last on every customer page, after the theme. Rules here are the same in all three colour themes. */
+/* Normal letters, not capitals: easier to read for everyone. */
+body.nd-page *,body:has(#booking) *{text-transform:none!important}
+.btn,.nd-btn,button,nav a,summary,.footlinks a,.locactions a,label,.nd-tag,.chips button{letter-spacing:0!important}
+h1,h2,h3{letter-spacing:-.01em!important}
+/* Nothing smaller than 13px. */
+small,.fieldwhy,.fielderr,.wizhint,.wizsafe,.optional,.nd-opt,.nd-tag,.previewnote,.bottom,.hoursline,.yourbranch,.tabbar span,.subbar span{font-size:13px!important}
+.btn,.nd-btn,.navlinks a,.nd-head nav a,.locactions a,.footlinks a,.nd-foot a,.mobilemenu a,.linkbtn,label,.wizsteps span,.svccard span,.daybtn *,.eyebrow,.nd-eyebrow{font-size:14px!important}
+.tabbar span,.subbar span{font-size:12.5px!important}
+.previewnote{margin:0;padding:8px 14px;text-align:center;background:#F3E3B8;color:#3A2A08;font:600 13px/1.4 "DM Sans",Arial,sans-serif;position:relative;z-index:41}
+
+/* Offers: plain lines, no text over photos */
+.offerstrip{display:grid;gap:10px}
+.offerline{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--cardline,#0002);background:var(--card,#fff);color:var(--fg,inherit)}
+.offerline h3{margin:0;font-size:22px}.offerline p{margin:4px 0 0;opacity:.85}
+
+/* Services, grouped */
+#booking #svcGrid{display:block!important}
+.svcgroup{border-top:1px solid #0002}.svcgroup:last-child{border-bottom:1px solid #0002}
+.svcgroup>summary{display:flex;align-items:center;gap:10px;min-height:54px;cursor:pointer;list-style:none;font-size:17px}
+.svcgroup>summary::-webkit-details-marker{display:none}
+.svcgroup>summary span{margin-left:auto;font-size:14px;opacity:.8}
+.svcgroup>summary:after{content:"+";width:22px;text-align:center;font-size:24px;line-height:1}.svcgroup[open]>summary:after{content:"–"}
+.svcgroup>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;padding:2px 0 16px}
+#booking .svccard em small{display:block;font-style:normal;font-weight:500;opacity:.85;white-space:nowrap}
+#booking .svccard em{text-align:right}
+
+/* Booking uses the full width: heading and help on top, form below */
+#booking .bookinggrid{display:block!important}
+#booking .bookingcopy{display:grid;grid-template-columns:1fr auto;gap:4px 40px;align-items:end;margin-bottom:18px;max-width:none!important}
+#booking .bookingcopy>*{grid-column:1;margin:0!important}
+#booking .bookingcopy .perks{grid-column:2;grid-row:1/span 4;align-self:end}
+#booking .bookingcopy .bookingnote{display:block!important}
+#booking .bookingcopy .bookstatus{display:none!important}
+#booking #bookingForm{max-width:none!important;width:100%}
+@media(max-width:800px){#booking .bookingcopy{display:block}#booking .bookingcopy>*{margin-top:8px!important}#booking .bookingcopy .perks{display:none}#booking .bookingcopy div.bookingnote{display:none!important}}
+.wizview[data-view="3"]{max-width:760px}
+
+/* Shop: never one product beside an empty gap */
+@media(max-width:700px){.products>:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* Find us */
+.locnote,.near{margin:8px 0}.locnote a{text-decoration:underline;display:inline-block;padding:10px 0}
+.location .btn{align-self:flex-start;margin:14px 0}
+.location .locactions{gap:8px!important;margin-top:0!important}
+.location h3 .yourbranch{font:600 13px/1 "DM Sans",Arial,sans-serif;vertical-align:middle}
+
+/* Questions: two columns on a computer so half the screen isn't empty */
+@media(min-width:900px){.nd-faq,.nd-faq-more{max-width:none!important;grid-template-columns:1fr 1fr!important;align-items:start}.nd-faq .nd-faq-more,.nd-faq .nd-morebtn{grid-column:1/-1}}
+
+/* Install dialog */
+#install .installgrid{display:block}#install .installcard{display:none;box-shadow:none;border:0;padding:0;background:none;color:inherit}
+#install .installcard.yours,#install .installcard:first-child:last-child{display:block}#install .yourtag{display:none}
+
+/* Passes */
+.passhow{margin:0 0 16px;padding-left:20px;line-height:1.7}
+.nd-ref summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;font-size:14px}
+
+/* Footer links are big enough for a thumb */
+.footlinks a,.footlinks button,.nd-foot .in a{display:inline-flex!important;align-items:center;min-height:44px}
+.footlinks button{background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}
+.nd-foot .in span{display:inline-flex;align-items:center;min-height:44px}
+
+/* Other pages */
+.nd-head .in{flex-wrap:nowrap!important}.headbook{flex:none}
+.nd-svc{display:grid!important;grid-template-columns:1fr auto 92px;align-items:center;gap:14px!important}
+.nd-svc .nd-btn{padding:0 10px!important;min-height:44px!important}
+.nd-hours{grid-template-columns:auto 1fr!important}
+.subbar{display:none}
+@media(max-width:800px){
+  .nd-head nav{display:none!important}.nd-head .in{padding-top:8px;padding-bottom:8px}
+  .subbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#14110F;color:#E9DCCD;border-top:1px solid #ffffff22;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .nd-page .subbar a,.subbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;color:#E9DCCD!important;text-decoration:none;font-weight:600}.subbar svg{width:23px;height:23px}.subbar a.on{color:#fff!important}
+  .nd-foot{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+.langbar{display:flex;gap:4px;margin-left:auto}.langbar button{min-height:44px;padding:0 12px;background:none;border:1px solid transparent;color:inherit;font:600 14px/1 "DM Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif;cursor:pointer}.langbar button[aria-pressed=true]{border-color:currentColor}
+/* Fixes found by looking at every page */
+body *:not(.brandtext):not(.brandtext *):not(.brandmini *){letter-spacing:normal!important}
+.headbook,.nd-page .nd-head .headbook{background:#D8BFA9!important;color:#1A1410!important;border:0!important;min-height:44px!important}
+.nd-svc{grid-template-columns:minmax(0,1fr) auto 84px!important}.nd-svc .p{font:700 16px "DM Sans",Arial,sans-serif!important}
+#services h3{margin:22px 0 6px}#services h3:first-child{margin-top:0}
+.location .btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:48px;padding:0 22px!important}
+.aboutact .btn.outline,#reviews .btn.outline{background:transparent!important;color:var(--fg,inherit)!important;border:1px solid currentColor!important}
+.nd-revform{display:flex;gap:12px;flex-wrap:wrap}
+#faq .nd-morebtn{display:inline-flex!important;background:transparent!important;color:var(--fg,inherit)!important;border:1px solid currentColor!important;justify-self:start}
+footer .themebar{margin-top:10px}
+@media(max-width:700px){
+  .hero{min-height:0!important}.hero .container{padding-top:40px!important;padding-bottom:36px!important}
+  body:has(.tabbar){padding-bottom:0!important}body>footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .nd-svc{gap:10px!important}
+}
+#booking .bookingcopy .bookingnote{background:none!important;border:0!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+/* Steps that are not open yet must still be readable */
+#bookingForm .wizsteps button,#bookingForm .wizsteps button:disabled{opacity:1!important;color:#5A5048}
+#bookingForm .wizsteps button.current{color:inherit}
+#bookingForm .bkcheck div{grid-template-columns:minmax(48px,max-content) minmax(0,1fr) auto}
+.svcgroup>summary b{flex:1}.svcgroup>summary span{white-space:nowrap;margin-left:0}
+/* The decorative circles ran behind words */
+[data-theme=sky] .photobg,[data-theme=beige] .photobg,[data-theme=sky] .booking,[data-theme=beige] .booking{background-image:none!important}
+[data-theme=sky] .photobg:before,[data-theme=beige] .photobg:before,[data-theme=sky] .booking:before,[data-theme=beige] .booking:before,[data-theme=sky] .photobg:after,[data-theme=beige] .photobg:after{background-image:none!important}
+.wiztop{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 16px}
+@media(max-width:700px){.wiztop .langbar{width:100%;margin-left:-12px}}
+/* Sizes: text 13px or more, anything you tap 44px or more */
+.branchdialog i,.branchdialog small,.scrollcue,.gchips b,.gchips small,.product .btn,.product button,.reality-grid *,.galleryitem *,.contactphone,.product small{font-size:13px!important}
+.branchdialog i{min-height:44px;display:inline-flex!important;align-items:center;padding:0 16px!important}
+.scrollcue{min-height:44px!important}
+.navlinks a,.nd-head nav a,.nd-head .brandmini,.contactphone,#bookCall,.bookingnote a,.linkbtn{display:inline-flex!important;align-items:center;min-height:44px!important}
+.bookingnote a,p .linkbtn,.wizhelp a{min-height:0!important;padding:10px 0}
+.product button:not(.btn){min-height:44px!important}
+.status,footer p,footer .footlinks a,footer .footlinks button{font-size:14px!important}
+#install .installcard,#install .installcard *{background:none!important;color:inherit!important;border:0!important;box-shadow:none!important}
+.nd-item .nd-tag{align-self:center!important;flex:none!important}
+body.nd-page>.langbar{max-width:860px;margin:12px auto 0;padding:0 20px}
+.nd-dialog .nd-opt,.nd-dialog .nd-tabs button{color:#5A5048!important}.nd-dialog .nd-tabs button{font-size:14px!important}.nd-dialog .nd-tabs button[aria-selected=true]{color:#1A1410!important}
+.drawer .close{min-width:44px;min-height:44px}.drawer *:not(h2):not(h3){font-size:max(13px,1em)}.drawer .cartitems small,.drawer .cartitems span,.drawer .cartitems p{font-size:13px!important}
+#bkExtra legend,#ordExtra legend{font-size:14px!important}
+.nd-tag.booked{color:#14402F!important;background:#D8EFE2!important}
+.nd-pay label{min-height:44px;display:flex!important;align-items:center;gap:10px}
+.drawer .close{font-size:24px!important}
+/* The bag strip stays away while someone is booking */
+body.atbooking .bagbar{display:none!important}
+[data-theme=sky] .headbook,[data-theme=sky] .nd-page .nd-head .headbook{background:#1F3347!important;color:#fff!important}
+[data-theme=beige] .headbook,[data-theme=beige] .nd-page .nd-head .headbook{background:#3B2A20!important;color:#fff!important}
+[data-theme=sky] .subbar{background:#F6FAFD;border-color:#1f334722}[data-theme=beige] .subbar{background:#FBF5EC;border-color:#3b2a2022}
+[data-theme=sky] .subbar a,[data-theme=sky] .nd-page .subbar a.on{color:#1F3347!important}[data-theme=beige] .subbar a,[data-theme=beige] .nd-page .subbar a.on{color:#3B2A20!important}

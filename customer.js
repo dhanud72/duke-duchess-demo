@@ -2,8 +2,8 @@ const $=id=>document.getElementById(id);
 const H=SalonData.escapeHTML,money=SalonData.money,clock=SalonData.clock,localDate=SalonData.localDate;
 let data=NDD_API.applyCatalog(SalonData.load());
 const BRANCHES={
- "RR Nagar":{key:"rr",label:"R R Nagar",name:"Rajarajeshwari Nagar",eyebrow:"Inside Rajarajeshwari Nagar",title:"Our Rajarajeshwari Nagar studio.",intro:"Round LED mirrors, black styling chairs and a green skin-care suite on Krishna Garden Main Rd. Every photo here is the real salon.",gallery:[["01 / Styling floor","Black styling chairs and round LED mirrors"],["02 / Stone-wall studio","Styling stations beside a stone-effect wall"],["03 / Treatment room","Green treatment room with a facial chair"],["04 / Styling corner","Styling chairs in the glass-walled corner"],["05 / Find us","New Duke and Duchess shopfront with the red sign"]]},
- "Nagarabhavi":{key:"nb",label:"Nagarabhavi",name:"Nagarabhavi",eyebrow:"Inside Nagarabhavi",title:"Our Nagarabhavi studio.",intro:"Gold-framed mirrors, quiet treatment rooms and a pedicure lounge on Muddenapalya Main Rd. Every photo here is the real salon.",gallery:[["01 / Reception","Reception desk with the Duke and Duchess wall mural"],["02 / Styling floor","Styling chairs and gold-framed mirrors"],["03 / Care shelf","Product shelving beside the studio mural"],["04 / Treatment room","Private treatment room"],["05 / Pedicure lounge","Pedicure and manicure lounge"]]}};
+ "RR Nagar":{key:"rr",label:"R R Nagar",name:"R R Nagar",title:"Inside our R R Nagar salon",intro:"Real photos of the salon you will visit.",gallery:[["Styling floor","Black styling chairs and round LED mirrors"],["Chairs and mirrors","Styling stations beside a stone-effect wall"],["Treatment room","Green treatment room with a facial chair"],["Styling corner","Styling chairs in the glass-walled corner"],["Our shopfront","New Duke and Duchess shopfront with the red sign"]]},
+ "Nagarabhavi":{key:"nb",label:"Nagarabhavi",name:"Nagarabhavi",title:"Inside our Nagarabhavi salon",intro:"Real photos of the salon you will visit.",gallery:[["Reception","Reception desk with the Duke and Duchess wall mural"],["Styling floor","Styling chairs and gold-framed mirrors"],["Care shelf","Product shelving beside the wall mural"],["Treatment room","Private treatment room"],["Pedicure lounge","Pedicure and manicure lounge"]]}};
 const CATEGORY_LABEL={Hair:"Hair",Skin:"Skin",Nails:"Nails",More:"Bridal & makeup"};
 const BRANCH_KEY="ndd-branch",BAG_KEY="ndd-bag",ME_KEY="ndd-customer",LAST_KEY="ndd-last-visit";
 let currentBranch="RR Nagar";
@@ -13,7 +13,8 @@ let bag=store.get(BAG_KEY,{});
 // ── Which items show at the current branch ────────────────────────────────
 const here=(x,b)=>x.active!==false&&(!x.branches||!x.branches.length||x.branches.includes(b||currentBranch));
 const services=b=>data.services.filter(s=>here(s,b));
-const team=()=>data.artists.filter(a=>here(a));
+const WIZ_KEY="ndd-wizard";
+const team=()=>data.artists.filter(a=>here(a)&&!SalonData.isSample(a));
 const products=()=>data.products.filter(p=>here(p));
 function validOffers(){const today=localDate();return data.offers.filter(o=>here(o)&&(!o.validUntil||o.validUntil>=today))}
 const branchLabel=b=>BRANCHES[b].label;
@@ -24,12 +25,12 @@ const waLink=(b,text)=>"https://wa.me/"+waNumber(b)+"?text="+encodeURIComponent(
 const prettyDate=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
 const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return localDate(d)};
 const nowMinutes=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-const cleanPhone=v=>{const d=v.replace(/\D/g,"");return d.length>=10?d.slice(-10):""};
-const priceText=s=>{const p=SalonData.priceFor(s,currentBranch);return p?money(p):(s.price||"Price on request")};
+const cleanPhone=SalonData.mobile;
+const priceText=s=>{const p=SalonData.priceFor(s,currentBranch);return p?(s.from?"From ":"")+money(p):(s.price||"Price on request")};
 const avatar=a=>a.photo?'<img src="'+H(a.photo)+'" alt="">':H(a.name.charAt(0));
 
 // ── Branch page: photos, gallery, team heading ────────────────────────────
-function renderBranchPage(){const b=BRANCHES[currentBranch],k=b.key;$("heroImage").src=data.photos[k+"Hero"]||"";$("heroImage").alt="Inside New Duke and Duchess, "+b.name;$("heroTag").textContent=b.name.toUpperCase()+" STUDIO";$("galleryEyebrow").textContent=b.eyebrow;$("galleryTitle").textContent=b.title;$("galleryIntro").textContent=b.intro;$("galleryGrid").innerHTML=b.gallery.map(([cap,alt],i)=>{const src=data.photos[k+"G"+(i+1)];return src?'<figure'+(i?'':' class="large"')+'><img loading="lazy" src="'+H(src)+'" alt="'+H(alt)+'"><figcaption>'+H(cap.toUpperCase())+'</figcaption></figure>':""}).join("");$("teamTitle").textContent="The "+b.name+" team.";for(const [key,selector] of Object.entries({Hair:".service.one",Skin:".service.two",Nails:".service.three",More:".service.four"})){const src=data.photos[k+key];document.querySelector(selector).style.backgroundImage=src?'url("'+src.replace(/"/g,"%22")+'")':"none"}
+function renderBranchPage(){const b=BRANCHES[currentBranch],k=b.key;$("heroImage").src=data.photos[k+"Hero"]||"";$("heroImage").alt="Inside New Duke and Duchess, "+b.name;$("galleryTitle").textContent=b.title;$("galleryIntro").textContent=b.intro;$("galleryGrid").innerHTML=b.gallery.map(([cap,alt],i)=>{const src=data.photos[k+"G"+(i+1)];return src?'<figure'+(i?'':' class="large"')+'><img loading="lazy" src="'+H(src)+'" alt="'+H(alt)+'"><figcaption>'+H(cap)+'</figcaption></figure>':""}).join("");$("teamTitle").textContent="Our "+b.name+" stylists";$("revGoogle").href=k==="rr"?"https://maps.app.goo.gl/4eGpy7cEYxkTDUa19":"https://maps.app.goo.gl/FNLtZeAC8STdS84V9";
   const bg=data.photos[k+"B9"];$("booking").style.setProperty("--bookbg",bg?'url("'+bg.replace(/"/g,"%22")+'")':"none");
   document.querySelectorAll("[data-bg]").forEach(s=>{const src=data.photos[k+s.dataset.bg];s.style.setProperty("--secbg",src?'url("'+src.replace(/"/g,"%22")+'")':"none")})}
 
@@ -55,9 +56,7 @@ const MAX_SVCS=4;
 const bk={step:1,cat:"All",svcs:[],artist:"any",date:null,time:null};
 const svcsOf=()=>bk.svcs.map(id=>data.services.find(s=>s.id===id)).filter(Boolean);
 const visitDur=()=>svcsOf().reduce((n,s)=>n+s.duration,0);
-const durText=m=>m<60?m+" min":Math.floor(m/60)+(m<120?" hour":" hours")+(m%60?" "+m%60+" min":"");
-// Plain words for people who don't know the salon names. The owner's own description, when there is one, wins.
-const WHAT={haircut:"A cut and finish that suits you",colour:"New colour, streaks or grey cover",keratin:"For smoother hair that is easier to manage",beard:"Beard trim and shape",kids:"Haircut for children",hairspa:"Head massage and care for dry hair",facial:"Cleans and freshens your face",skincare:"Talk to us about what your skin needs",manicure:"Care for hands and nails",pedicure:"Care for feet and nails",bridal:"Get ready for your wedding day",makeup:"For parties and functions",makeover:"A full change of look"};
+const durText=SalonData.durText;
 const dayWord=iso=>iso===localDate()?"Today":iso===addDays(localDate(),1)?"Tomorrow":new Date(iso+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
 const canDo=(a,id)=>(a.capabilities||[]).includes(id);
 function slotsFor(iso){if(iso<localDate()||iso>addDays(localDate(),data.settings.daysAhead))return {info:{outOfRange:true},slots:[]};const info=SalonData.dayInfo(data,currentBranch,iso);if(info.closed)return {info,slots:[]};
@@ -74,12 +73,15 @@ function tidyBooking(){bk.svcs=bk.svcs.filter(id=>services().some(s=>s.id===id))
 // One tap to repeat the last visit booked on this device.
 function lastVisit(){const v=store.get(LAST_KEY,null);if(!v||!Array.isArray(v.ids))return null;const l=v.ids.map(id=>services().find(s=>s.id===id));return l.length&&l.every(Boolean)?l:null}
 function renderStep1(){const again=!bk.svcs.length&&lastVisit();$("againBox").hidden=!again;$("againBox").innerHTML=again?'<button type="button" class="againbtn" data-again><small>Same as last time?</small><b>'+H(again.map(s=>s.name).join(" + "))+' →</b></button>':"";
-  const list=services(),cats=["All",...["Hair","Skin","Nails","More"].filter(c=>list.some(s=>s.category===c))];if(!cats.includes(bk.cat))bk.cat="All";
-  $("catChips").innerHTML=cats.map(c=>'<button type="button" role="tab" data-cat="'+c+'" aria-selected="'+(c===bk.cat)+'">'+H(c==="All"?"All":CATEGORY_LABEL[c])+'</button>').join("");
-  const shown=list.filter(s=>bk.cat==="All"||s.category===bk.cat);
-  const card=s=>{const on=bk.svcs.includes(s.id),d=s.description||WHAT[s.id]||"";return '<button type="button" class="svccard'+(on?" sel":"")+'" data-svc="'+H(s.id)+'" aria-pressed="'+on+'"><i aria-hidden="true">✓</i><div><b>'+H(s.name)+'</b>'+(d?'<span>'+H(d)+'</span>':'')+'</div><em>'+H(priceText(s))+'<small>'+durText(s.duration)+'</small></em></button>'};
-  const groups=[...new Set(shown.map(s=>s.category))];
-  $("svcGrid").innerHTML=shown.length?groups.map(c=>'<div class="svcgroup">'+(bk.cat==="All"?'<h4>'+H(CATEGORY_LABEL[c]||c)+'</h4>':'')+'<div>'+shown.filter(s=>s.category===c).map(card).join("")+'</div></div>').join(""):'<p class="wizhint">Nothing here at '+H(branchLabel(currentBranch))+'.</p>'}
+  const list=services(),cats=["Hair","Skin","Nails","More"].filter(c=>list.some(s=>s.category===c));
+  // Phones start with the first group open, so the page stays short. Bigger screens show everything.
+  if(!bk.open)bk.open=innerWidth>700?cats.slice():[cats[0]];if(bk.cat!=="All"&&!bk.open.includes(bk.cat))bk.open.push(bk.cat);
+  const card=s=>{const on=bk.svcs.includes(s.id),ask=!!s.enquire;return '<button type="button" class="svccard'+(on?" sel":"")+(ask?" ask":"")+'" '+(ask?'data-ask="':'aria-pressed="'+on+'" data-svc="')+H(s.id)+'"><i aria-hidden="true">'+(ask?"?":"✓")+'</i><div><b>'+H(s.name)+'</b>'+(s.description?'<span>'+H(s.description)+'</span>':'')+'</div><em>'+H(priceText(s))+'<small>'+(ask?"Talk to us":durText(s.duration))+'</small></em></button>'};
+  $("svcGrid").innerHTML=cats.length?cats.map(c=>{const l=list.filter(s=>s.category===c),n=l.filter(s=>bk.svcs.includes(s.id)).length;return '<details class="svcgroup" data-group="'+c+'"'+(bk.open.includes(c)||n?" open":"")+'><summary><b>'+H(CATEGORY_LABEL[c]||c)+'</b><span>'+(n?n+" chosen":l.length+(l.length===1?" service":" services"))+'</span></summary><div>'+l.map(card).join("")+'</div></details>'}).join(""):'<p class="wizhint">No services are listed for '+H(branchLabel(currentBranch))+' yet. Please call us.</p>'}
+// Bridal and makeovers need a talk first, so they go to WhatsApp or a call instead of a time slot.
+function askFirst(id){const s=data.services.find(x=>x.id===id);if(!s)return;const text="Hello New Duke & Duchess ("+branchLabel(currentBranch)+"), I want to ask about "+s.name+". ";
+  const d=NDDUI.dialog('<h2>'+H(s.name)+'</h2><p class="nd-sub">'+H(priceText(s))+'. The price depends on what you want, so talk to us first. We then fix the day and time with you.</p><div class="nd-actions"><button type="button" class="nd-btn gold" data-w>Ask on WhatsApp</button><a class="nd-btn" href="tel:'+phoneOf().replace(/[^+0-9]/g,"")+'">Call us</a></div>');
+  d.querySelector("[data-w]").addEventListener("click",()=>openWhatsApp(waLink(currentBranch,text)))}
 // The stylist is optional, so it sits closed under the times. "Anyone free" is the normal choice.
 function renderPros(){const pros=team().filter(a=>bk.svcs.some(id=>canDo(a,id))),who=bk.artist!=="any"&&team().find(a=>a.id===bk.artist);$("prosBox").hidden=!pros.length;if(who)$("prosBox").open=true;
   $("prosSum").textContent=who?"Stylist: "+who.name:"Want a particular stylist?";
@@ -93,20 +95,20 @@ function renderStep2(){const today=localDate(),days=Math.min(data.settings.daysA
   $("soonBtn").hidden=!soon;if(soon){$("soonBtn").dataset.d=soon.d;$("soonBtn").dataset.t=soon.slots[0];$("soonBtn").innerHTML='<span>Earliest free time<b>'+H(dayWord(soon.d))+', '+clock(soon.slots[0])+'</b></span><span>Take this</span>'}
   const FIRST=7,open=bk.moreDays||(bk.date&&all.findIndex(x=>x.d===bk.date)>=FIRST),shown=open?all:all.slice(0,FIRST);
   $("dayStrip").innerHTML=shown.map(({d,i,info,slots})=>{const dt=new Date(d+"T12:00:00"),off=!slots.length;if(off&&info.closed&&info.note&&info.note!=="Weekly holiday")closed.push(prettyDate(d)+" ("+info.note+")");
-    return '<button type="button" class="daybtn'+(d===bk.date?" sel":"")+'" data-day="'+d+'" aria-pressed="'+(d===bk.date)+'"'+(off?' disabled':"")+'><small>'+(i===0?"Today":dt.toLocaleDateString("en-IN",{weekday:"short"}))+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString("en-IN",{month:"short"})+'</small>'+(off?'<i>'+(info.closed?"Closed":"Full")+'</i>':"")+'</button>'}).join("")+(!open&&all.length>FIRST?'<button type="button" class="daybtn more" data-moredays>More dates</button>':"");
+    return '<button type="button" class="daybtn'+(d===bk.date?" sel":"")+'" data-day="'+d+'" aria-pressed="'+(d===bk.date)+'"'+(off?' disabled data-off="'+(info.closed?"closed":"full")+'"':"")+'><small>'+(i===0?"Today":dt.toLocaleDateString("en-IN",{weekday:"short"}))+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString("en-IN",{month:"short"})+'</small>'+(off?'<i>'+(info.closed?"Closed":"Full")+'</i>':"")+'</button>'}).join("")+(!open&&all.length>FIRST?'<button type="button" class="daybtn more" data-moredays>More dates</button>':"");
   $("dayLabel").textContent=soon?"Or choose a day":"";$("dayHint").textContent=closed.length?"Closed: "+closed.slice(0,4).join(" · "):"";$("dayHint").hidden=!closed.length;renderPros()}
 function renderTimes(){if(!bk.date){$("timeLabel").textContent="There is no free time long enough for this. Try fewer services or another stylist, or call us.";$("slotGroups").innerHTML="";return}
   const {info,slots}=slotsFor(bk.date),groups=[["Morning",0,720],["Afternoon",720,1020],["Evening",1020,1440]];
   $("timeLabel").textContent="Now tap a time for "+(dayWord(bk.date)==="Today"||dayWord(bk.date)==="Tomorrow"?dayWord(bk.date).toLowerCase():prettyDate(bk.date))+(info.note?" · special hours ("+info.note+")":"");
   $("slotGroups").innerHTML=groups.map(([name,from,to])=>{const g=slots.filter(t=>t>=from&&t<to);return g.length?'<div class="slotgroup"><h4>'+name+'</h4><div class="slots">'+g.map(t=>'<button type="button" data-time="'+t+'"'+(t===bk.time?' class="sel"':"")+'>'+clock(t)+'</button>').join("")+'</div></div>':""}).join("")}
 function renderSummary(){const who=bk.artist!=="any"?team().find(a=>a.id===bk.artist):null,l=svcsOf(),sum=l.reduce((n,s)=>n+(SalonData.priceFor(s,currentBranch)||0),0);renderVisit();
-  $("bookingSummary").textContent=bk.step===1&&l.length?l.map(s=>s.name).join(" + ")+" · "+durText(visitDur())+(sum?" · "+money(sum):""):"";
-  if(bk.step!==3||bk.time==null)return;const row=(l,v,to)=>'<div><span>'+l+'</span><p style="margin:0">'+v+'</p>'+(to?'<button type="button" class="linkbtn" data-to="'+to+'" aria-label="Change '+l.toLowerCase()+'">Change</button>':'')+'</div>';
-  $("bkCheck").innerHTML='<h4>Your booking</h4>'+row("What",l.map(s=>H(s.name)).join("<br>")+(who?'<small>with '+H(who.name)+'</small>':''),1)+row("When",'<b>'+H(dayWord(bk.date))+', '+clock(bk.time)+'</b><small>Done by about '+clock(bk.time+visitDur())+'</small>',2)+row("Where",H(branchLabel(currentBranch))+'<small>'+H(currentBranch==="RR Nagar"?data.business.rrAddress:data.business.nagarabhaviAddress)+'</small>')}
+  $("bookingSummary").textContent=bk.step===1&&l.length?l.map(s=>s.name).join(" + ")+" · "+durText(visitDur())+(sum?" · "+(l.some(s=>s.from)?"from ":"")+money(sum):""):"";
+  if(bk.step!==3||bk.time==null||!$("bkCheck"))return;const row=(l,v,to)=>'<div><span>'+l+'</span><p style="margin:0">'+v+'</p>'+(to?'<button type="button" class="linkbtn" data-to="'+to+'" aria-label="Change '+l.toLowerCase()+'">Change</button>':'')+'</div>';
+  $("bkCheck").innerHTML='<h4>Your booking</h4>'+row("What",l.map(s=>H(s.name)).join("<br>")+(l.some(s=>s.from)?'<small>The price can be higher for long hair. We tell you before we start.</small>':"")+(who?'<small>with '+H(who.name)+'</small>':''),1)+row("When",'<b>'+H(dayWord(bk.date))+', '+clock(bk.time)+'</b><small>Done by about '+clock(bk.time+visitDur())+'</small>',2)+row("Where",H(branchLabel(currentBranch))+'<small>'+H(currentBranch==="RR Nagar"?data.business.rrAddress:data.business.nagarabhaviAddress)+'</small>')}
 // The chosen services, shown on every step so they can be removed or added to.
 function renderVisit(){const l=svcsOf(),box=$("visitBox");box.hidden=!l.length||bk.step!==2;if(box.hidden){box.innerHTML="";return}
   const priced=l.map(s=>SalonData.priceFor(s,currentBranch)||0),sum=priced.reduce((a,b)=>a+b,0),open=priced.some(p=>!p);
-  box.innerHTML='<div class="visithead"><b>You chose</b><span>'+durText(visitDur())+(sum?' · '+money(sum):'')+(open?(sum?' + ':' · ')+'price at salon':'')+'</span></div><div class="visitchips">'+
+  box.innerHTML='<div class="visithead"><b>You chose</b><span>'+durText(visitDur())+(sum?' · '+(l.some(s=>s.from)?'from ':'')+money(sum):'')+(open?(sum?' + ':' · ')+'price at salon':'')+'</span></div><div class="visitchips">'+
     l.map(s=>'<span class="visitchip">'+H(s.name)+'<button type="button" data-drop="'+H(s.id)+'" aria-label="Remove '+H(s.name)+'">×</button></span>').join("")+
     (bk.step>1&&l.length<MAX_SVCS?'<button type="button" class="visitadd" data-addmore>+ Add a service</button>':"")+'</div>'}
 function toggleService(id){if(bk.svcs.includes(id))bk.svcs=bk.svcs.filter(x=>x!==id);else if(bk.svcs.length>=MAX_SVCS){showToast("You can book up to "+MAX_SVCS+" services in one visit. For more, please call the salon.");return}else bk.svcs=bk.svcs.concat(id);renderWizard()}
@@ -115,22 +117,24 @@ function renderWizard(){tidyBooking();$("wizBranch").textContent=branchLabel(cur
   document.querySelectorAll(".wizview").forEach(v=>v.hidden=+v.dataset.view!==bk.step);
   if(bk.step===1)renderStep1();if(bk.step===2){renderStep2();renderTimes()}
   $("bookingForm").classList.toggle("picked",bk.step===1&&bk.svcs.length>0);$("wizNext").textContent=bk.step===1?"Choose a time →":"Next →";
-  $("wizBack").hidden=bk.step===1;$("wizNext").hidden=bk.step===3;$("wizSubmit").hidden=bk.step!==3;$("wizSafe").hidden=bk.step!==3;$("wizSafe").textContent="No account needed. You can change or cancel up to "+NDD_API.settings().cancelHours+" hours before.";["nameErr","phoneErr"].forEach(id=>$(id).textContent="");
-  $("dayNote").hidden=true;$("formError").textContent="";renderSummary()}
-function goStep(n){if(n<1||n>3||!reachable(n))return;bk.step=n;renderWizard();
+  $("wizBack").hidden=bk.step===1;$("wizNext").hidden=bk.step===3;$("wizSubmit").hidden=bk.step!==3;$("wizSafe").hidden=bk.step!==3;$("wizSafe").textContent=bk.step===3?cancelText():"";["nameErr","phoneErr"].forEach(id=>$(id).textContent="");
+  $("dayNote").hidden=true;$("formError").textContent="";renderSummary();try{sessionStorage.setItem(WIZ_KEY,JSON.stringify({b:currentBranch,step:bk.step,svcs:bk.svcs,artist:bk.artist,date:bk.date,time:bk.time}))}catch(e){}}
+// Says exactly what is possible for the time that was chosen.
+function cancelText(){const st=NDD_API.settings(),left=(new Date(bk.date+"T00:00:00").getTime()+bk.time*6e4-Date.now())/36e5;return left>=st.cancelHours?"No account needed. You can change or cancel free up to "+st.cancelHours+" hours before.":"No account needed. This visit is soon: you can cancel here for "+st.lateCancelMin+" minutes after booking. After that, please call us."}
+function goStep(n,fromBack){if(n<1||n>3||!reachable(n))return;const moved=n!==bk.step;bk.step=n;renderWizard();if(moved&&!fromBack)history.pushState({step:n},"");
   const top=$("bookingForm").getBoundingClientRect().top;if(top<0||top>(innerWidth<=700?90:innerHeight*.6))$("bookingForm").scrollIntoView({behavior:"smooth",block:"start"});
   const v=document.querySelector('.wizview[data-view="'+n+'"]');const f=v&&v.querySelector("button.sel,button:not([disabled]),input");if(f)f.focus({preventScroll:true})}
-function goToBooking(){$("booking").scrollIntoView({behavior:"smooth"});history.replaceState(null,"","#booking")}
+function goToBooking(){$("booking").scrollIntoView({behavior:"smooth"});history.replaceState({step:bk.step},"","#booking")}
 // ids: one service id or a list. add=true keeps what is already chosen ("Book this" on a second service).
-function fillBooking(ids,artistId,add){ids=[].concat(ids).filter(id=>data.services.some(s=>s.id===id)).slice(0,MAX_SVCS);if(!ids.length)return;
+function fillBooking(ids,artistId,add){ids=[].concat(ids).filter(id=>data.services.some(s=>s.id===id)).slice(0,MAX_SVCS);const ask=ids.find(id=>data.services.find(s=>s.id===id).enquire);if(ask){goToBooking();askFirst(ask);return}if(!ids.length)return;
   const had=add?bk.svcs:[],fresh=ids.filter(id=>!had.includes(id));
   if(had.length+fresh.length>MAX_SVCS){showToast("You can book up to "+MAX_SVCS+" services in one visit. For more, please call the salon.");goToBooking();return}
   if(had.length&&fresh.length)showToast(data.services.find(s=>s.id===fresh[0]).name+" added to your visit.");
   bk.svcs=had.concat(fresh);bk.cat="All";if(!had.length||artistId)bk.artist=artistId||"any";bk.time=null;renderWizard();goStep(2);goToBooking()}
 
 // ── Services, team, offers ────────────────────────────────────────────────
-function renderArtists(){const list=$("artistCards"),members=team();list.innerHTML=members.length?members.map(a=>{const pic=a.photo?'<img loading="lazy" src="'+H(a.photo)+'" alt="Photo of '+H(a.name)+'">':'<div class="artistavatar">'+H(a.name.charAt(0))+'</div>';return '<article class="artistcard"><div class="artistphoto">'+pic+'</div><div class="artistbody"><small>'+H(a.role)+(a.id.startsWith("sample-")?" · sample profile":"")+'</small><h3>'+H(a.name)+'</h3>'+(a.experience?'<p>'+H(a.experience)+'</p>':"")+(a.bio?'<p>'+H(a.bio)+'</p>':"")+'<button class="btn small" data-book-artist="'+H(a.id)+'">Book with '+H(a.name.split(" ")[0])+' ↗</button></div></article>'}).join(""):'<p>No team profiles are listed for this branch yet.</p>'}
-function renderOffers(){const offers=validOffers(),section=$("offers");section.hidden=!offers.length;$("offerCards").innerHTML=offers.map(o=>'<article class="offercard"><small>'+H(o.discount||"Offer")+'</small><h3>'+H(o.title)+'</h3><p>'+H(o.details||"")+'</p>'+(o.validUntil?'<span>Valid until '+H(prettyDate(o.validUntil))+'</span>':"")+'<button type="button" class="linkbtn" data-offer="'+H(o.id)+'">Book with this offer ↗</button></article>').join("")}
+function renderArtists(){const list=$("artistCards"),members=team();$("team").hidden=!members.length;list.innerHTML=members.length?members.map(a=>{const pic=a.photo?'<img loading="lazy" src="'+H(a.photo)+'" alt="Photo of '+H(a.name)+'">':'<div class="artistavatar">'+H(a.name.charAt(0))+'</div>';return '<article class="artistcard"><div class="artistphoto">'+pic+'</div><div class="artistbody"><small>'+H(a.role)+'</small><h3>'+H(a.name)+'</h3>'+(a.experience?'<p>'+H(a.experience)+'</p>':"")+(a.bio?'<p>'+H(a.bio)+'</p>':"")+'<button class="btn small" data-book-artist="'+H(a.id)+'">Book with '+H(a.name.split(" ")[0])+'</button></div></article>'}).join(""):'<p>No team profiles are listed for this branch yet.</p>'}
+function renderOffers(){const offers=validOffers(),section=$("offers");section.hidden=!offers.length;$("offerCards").innerHTML=offers.map(o=>'<article class="offercard"><small>'+H(o.discount||"Offer")+'</small><h3>'+H(o.title)+'</h3><p>'+H(o.details||"")+'</p>'+(o.validUntil?'<span>Valid until '+H(prettyDate(o.validUntil))+'</span>':"")+'<button type="button" class="linkbtn" data-offer="'+H(o.id)+'">Use this offer</button></article>').join("")}
 
 // ── Shop ───────────────────────────────────────────────────────────────────
 let shopCat="All",viewing=null;
@@ -139,17 +143,17 @@ function productAction(p){const q=bag[p.id]||0;return p.inStock===false?'<button
 function renderProducts(){const all=products(),cats=["All",...new Set(all.map(p=>p.category||"Salon care"))];if(!cats.includes(shopCat))shopCat="All";
   $("shopChips").hidden=cats.length<3;$("shopChips").innerHTML=cats.map(c=>'<button type="button" role="tab" data-shopcat="'+H(c)+'" aria-selected="'+(c===shopCat)+'">'+H(c)+'</button>').join("");
   const list=all.filter(p=>shopCat==="All"||(p.category||"Salon care")===shopCat);
-  $("productGrid").innerHTML=list.length?list.map((p,i)=>{const image=p.photo?'<img loading="lazy" src="'+H(p.photo)+'" alt="">':'<div class="bottle"></div>';
-  return '<article class="product'+(p.inStock===false?" soldout":"")+'"><button type="button" class="productimage '+["a","b","c"][i%3]+'" data-view-product="'+H(p.id)+'" aria-label="View '+H(p.name)+'">'+image+'</button><div class="productbody"><small>'+H(p.category||"Salon care")+(p.id.startsWith("sample-")?" · sample":"")+(p.stock>0&&p.stock<=5?" · only "+p.stock+" left":"")+'</small><h3><button type="button" data-view-product="'+H(p.id)+'">'+H(p.name)+'</button></h3><p>'+H(p.description||"")+'</p><div class="productbottom"><span class="price">'+H(p.price||"Price at salon")+'</span>'+productAction(p)+'</div></div></article>'}).join(""):'<p>No products are listed for this branch yet.</p>';
+  $("productGrid").innerHTML=list.length?list.map((p,i)=>{const image=p.photo?'<img loading="lazy" src="'+H(p.photo)+'" alt="'+H(p.name)+'">':'<div class="bottle"></div>';
+  return '<article class="product'+(p.inStock===false?" soldout":"")+'"><button type="button" class="productimage '+["a","b","c"][i%3]+'" data-view-product="'+H(p.id)+'" aria-label="View '+H(p.name)+'">'+image+'</button><div class="productbody"><small>'+H(p.category||"Salon care")+(SalonData.isSample(p)?" · Example":"")+(p.stock>0&&p.stock<=5?" · only "+p.stock+" left":"")+'</small><h3><button type="button" data-view-product="'+H(p.id)+'">'+H(p.name)+'</button></h3><p>'+H(p.description||"")+'</p><div class="productbottom"><span class="price">'+H(p.price||"Price at salon")+'</span>'+productAction(p)+'</div></div></article>'}).join(""):'<p>No products are listed for this salon yet.</p>';
   if(viewing)renderProductView()}
 function renderProductView(){const p=data.products.find(x=>x.id===viewing);if(!p){$("productView").close();return}
   $("pvImg").innerHTML=p.photo?'<img src="'+H(p.photo)+'" alt="'+H(p.name)+'">':"";
-  $("pvBody").innerHTML='<small>'+H(p.category||"Salon care")+(p.id.startsWith("sample-")?" · sample":"")+'</small><h3 id="pvTitle">'+H(p.name)+'</h3><div class="price">'+H(p.price||"Price at salon")+'</div><p>'+H(p.description||"")+'</p><p>'+(p.inStock===false?"Out of stock right now.":"Collect it from "+H(branchLabel(currentBranch))+". Pay when you collect.")+'</p><div class="pvact productbottom">'+productAction(p)+((bag[p.id]||0)?'<button type="button" class="btn small" data-open-bag>View bag →</button>':"")+'</div>'}
+  $("pvBody").innerHTML='<small>'+H(p.category||"Salon care")+(SalonData.isSample(p)?" · Example":"")+'</small><h3 id="pvTitle">'+H(p.name)+'</h3><div class="price">'+H(p.price||"Price at salon")+'</div><p>'+H(p.description||"")+'</p><p>'+(p.inStock===false?"Out of stock right now.":"Collect it from "+H(branchLabel(currentBranch))+". Pay when you collect.")+'</p><div class="pvact productbottom">'+productAction(p)+((bag[p.id]||0)?'<button type="button" class="btn small" data-open-bag>View bag</button>':"")+'</div>'}
 function openProduct(id){viewing=id;renderProductView();const d=$("productView");if(!d.open)d.showModal()}
 
 // ── Bag ────────────────────────────────────────────────────────────────────
 function bagLines(){return Object.entries(bag).map(([id,qty])=>({p:data.products.find(x=>x.id===id),qty})).filter(l=>l.p&&l.qty>0)}
-function setQty(id,qty){const before=bag[id]||0;if(qty>0)bag[id]=Math.min(qty,20);else delete bag[id];store.set(BAG_KEY,bag);renderProducts();updateCart();if((bag[id]||0)>before){const b=$("bagBtn");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}}
+function setQty(id,qty){const before=bag[id]||0,item=data.products.find(p=>p.id===id),most=Math.min(20,item&&item.stock!=null?item.stock:20);if(qty>most){showToast(item&&item.stock!=null&&item.stock<=20?"Only "+item.stock+" left.":"You can order up to 20 of one item.");qty=most}if(qty>0)bag[id]=qty;else delete bag[id];store.set(BAG_KEY,bag);renderProducts();updateCart();if((bag[id]||0)>before){const b=$("bagBtn");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}}
 function updateCart(){const lines=bagLines(),count=lines.reduce((n,l)=>n+l.qty,0),total=lines.reduce((n,l)=>n+(l.p.amount||0)*l.qty,0),unpriced=lines.some(l=>!l.p.amount);
   const totalText=lines.length?(total?money(total):"")+(unpriced&&total?" + items priced at the salon":unpriced?"Priced at the salon":""):"";
   $("bagCount").textContent=count;$("bagCount").hidden=!count;
@@ -158,7 +162,7 @@ function updateCart(){const lines=bagLines(),count=lines.reduce((n,l)=>n+l.qty,0
   $("tabBadge").textContent=count;$("tabBadge").hidden=!count;$("bagBarText").textContent=count+(count===1?" item":" items")+(total?" · "+money(total):"");
   const showBar=count>0&&!$("drawer").classList.contains("show");$("bagBar").hidden=!count;$("bagBar").classList.toggle("show",showBar);document.body.classList.toggle("hasbag",count>0)}
 function orderMessage(){const lines=bagLines(),total=lines.reduce((n,l)=>n+(l.p.amount||0)*l.qty,0),b=$("pickupBranch").value;
-  return ["Hello New Duke & Duchess ("+branchLabel(b)+"), I'd like to reserve these products for pickup:",""]
+  return ["Hello New Duke & Duchess ("+branchLabel(b)+"), I'd like to order these products and collect them:",""]
     .concat(lines.map(l=>"• "+l.qty+" × "+l.p.name+(l.p.amount?" — "+money(l.p.amount*l.qty):" — price at salon")))
     .concat(["",total?"Total: "+money(total)+" (I'll pay at the salon)":"I'll pay at the salon.","• Name: "+$("orderName").value.trim(),"• Mobile: "+cleanPhone($("orderPhone").value),"","Please let me know when it's ready. Thank you!"]).join("\n")}
 function checkoutStep(b){$("checkA").hidden=b;$("checkB").hidden=!b;if(b)$(($("orderName").value?"orderPhone":"orderName")).focus()}
@@ -176,7 +180,7 @@ $("helpWa").addEventListener("click",()=>openWhatsApp(waLink(currentBranch,"Hell
 $("wizBack").addEventListener("click",()=>goStep(bk.step-1));
 $("wizSwitch").addEventListener("click",()=>applyBranch(currentBranch==="RR Nagar"?"Nagarabhavi":"RR Nagar"));
 $("bookingForm").addEventListener("click",e=>{
-  const c=e.target.closest("[data-cat]");if(c){bk.cat=c.dataset.cat;renderStep1();return}
+  const ask=e.target.closest("[data-ask]");if(ask){askFirst(ask.dataset.ask);return}
   const s=e.target.closest("[data-svc]");if(s){const id=s.dataset.svc;toggleService(id);const f=document.querySelector('[data-svc="'+CSS.escape(id)+'"]');if(f)f.focus({preventScroll:true});return}
   const x=e.target.closest("[data-drop]");if(x){toggleService(x.dataset.drop);return}
   const to=e.target.closest("[data-to]");if(to){goStep(+to.dataset.to);return}
@@ -192,13 +196,15 @@ $("bookingForm").addEventListener("submit",e=>{e.preventDefault();$("formError")
   for(let n=1;n<=2;n++)if(!stepValid(n)){goStep(n);$("formError").textContent=["","Please choose a service.","Please choose a day and time."][n];return}
   const name=$("name").value.trim(),phone=cleanPhone($("phone").value);if(!name||!phone){$("nameErr").textContent=name?"":"Please type your name.";$("phoneErr").textContent=phone?"":"Please type your 10-digit mobile number.";$(name?"phone":"name").focus();return}
   store.set(ME_KEY,{name,phone});NDDX.bookSubmit()});
-document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{bk.cat=b.dataset.category;bk.step=1;renderWizard();goToBooking()}));
+$("svcGrid").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.group;if(!g)return;bk.open=(bk.open||[]).filter(x=>x!==g);if(e.target.open)bk.open.push(g);bk.cat="All"},true);
+// The phone's Back button goes one step back in the form instead of leaving the site.
+window.addEventListener("popstate",e=>{if(e.state&&e.state.step&&e.state.step!==bk.step)goStep(e.state.step,true)});
 
 // Everything else that is clicked
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-book-artist]");if(a){const who=team().find(x=>x.id===a.dataset.bookArtist),cats=[...new Set(services().filter(s=>canDo(who,s.id)).map(s=>s.category))];bk.artist=who.id;bk.time=null;bk.cat=cats.length===1?cats[0]:"All";bk.step=1;renderWizard();goToBooking();showToast("Now choose a service with "+who.name+".");return}
   const v=e.target.closest("[data-view-product]");if(v){openProduct(v.dataset.viewProduct);return}
-  const p=e.target.closest("[data-product]");if(p){const item=data.products.find(x=>x.id===p.dataset.product);if(item){setQty(item.id,(bag[item.id]||0)+1);showToast(item.name+" is in your bag.")}return}
+  const p=e.target.closest("[data-product]");if(p){const item=data.products.find(x=>x.id===p.dataset.product);if(item){setQty(item.id,(bag[item.id]||0)+1);if((bag[item.id]||0)<2)showToast(item.name+" is in your bag.")}return}
   const q=e.target.closest("[data-qty]");if(q){const id=q.dataset.qty;setQty(id,q.dataset.set!=null?+q.dataset.set:(bag[id]||0)+(+q.dataset.step));return}
   const sc=e.target.closest("[data-shopcat]");if(sc){shopCat=sc.dataset.shopcat;renderProducts();return}
   if(e.target.closest("[data-open-bag]")){toggleBag(true);return}
@@ -237,10 +243,14 @@ const seen=new Set();const watch=new IntersectionObserver(es=>{es.forEach(x=>x.i
 
 const me=store.get(ME_KEY,{});$("name").value=me.name||"";$("phone").value=me.phone||"";
 window.addEventListener("salon-data-changed",render);window.addEventListener("ndd-demo-changed",()=>{clearTimeout(window.__nddT);window.__nddT=setTimeout(render,60)});
+// A refresh keeps what was already chosen.
+try{const w=JSON.parse(sessionStorage.getItem(WIZ_KEY)||"null");if(w&&w.b===(storedBranch()||"RR Nagar")&&!new URLSearchParams(location.search).get("svc"))Object.assign(bk,{step:w.step,svcs:w.svcs,artist:w.artist,date:w.date,time:w.time})}catch(e){}
 applyBranch(BRANCHES[storedBranch()]?storedBranch():"RR Nagar",!!BRANCHES[storedBranch()]);
+history.replaceState({step:bk.step},"");
 SalonData.refresh();
 setInterval(renderHours,60000);
 // ── Install the app ─────────────────────────────────────────────────────────
+document.addEventListener("click",e=>{if(e.target.closest("[data-install]"))$("install").showModal();if(e.target.closest("[data-close-install]")||e.target===$("install"))$("install").close()});if(location.hash==="#install")$("install").showModal();
 (()=>{const ua=navigator.userAgent,p=navigator.platform||"";const os=/android/i.test(ua)?"android":/iphone|ipad|ipod/i.test(ua)||(p==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/windows/i.test(ua)?"windows":/macintosh|mac os/i.test(ua)?"mac":/linux|cros/i.test(ua)?"linux":"";
   const mine=os&&document.querySelector('.installcard[data-os="'+os+'"]');if(mine)mine.classList.add("yours");
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone){$("installedNote").hidden=false;$("installGrid").hidden=true}
@@ -248,3 +258,4 @@ setInterval(renderHours,60000);
   $("installBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").hidden=true});
   window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;$("installedNote").hidden=false;$("installedNote").textContent="✓ Installed. Find New Duke & Duchess with your other apps."})})();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("IntersectionObserver" in window)new IntersectionObserver(e=>document.body.classList.toggle("atbooking",e[e.length-1].isIntersecting),{rootMargin:"-45% 0px -45% 0px"}).observe($("booking"));

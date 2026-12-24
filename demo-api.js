@@ -37,8 +37,9 @@ const rupee=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 let S=load(),vers=0;
 function norm(s){s.content=s.content||{faq:null,photos:{}};s.content.photos=s.content.photos||{};s.catalog=s.catalog||{};s.catalog.artists=s.catalog.artists||{};
   if(!s.influencers){s.influencers=[{id:"IN-SAMPLE",name:"Sample Influencer",handle:"@sample",platform:"Instagram",phone:"",commission:5,active:true,demo:true}];if(!s.coupons.some(c=>c.code==="SAMPLE10"))s.coupons.push({code:"SAMPLE10",type:"percent",value:10,min:0,scope:"both",until:"",max:0,uses:0,active:true,oncePer:true,influencerId:"IN-SAMPLE",note:"Sample influencer code"})}
+  if(!s.mig){s.mig=1;const f=seed();s.plans=s.plans.map(p=>/^Save about|Save about \d+%\.$/.test(p.perks||"")&&f.plans.find(x=>x.id===p.id)||p);s.banners=s.banners.map(b=>/WELCOME10\.$|Save about 15%\.$|sent in seconds\.$/.test(b.text||"")&&f.banners.find(x=>x.id===b.id)||b);if(s.settings.pointsPerHundred===10)s.settings.pointsPerHundred=5}
   s.codeVisits=s.codeVisits||[];s.bills=s.bills||[];s.billSeq=s.billSeq||{};s.expenses=s.expenses||[];s.custInfo=s.custInfo||{};
-  s.settings=Object.assign({gstOn:false,gstin:"",gstService:5,gstProduct:18,gstIncl:true,billNote:"Thank you. See you again!"},s.settings);return s}
+  s.settings=Object.assign({gstOn:false,gstin:"",gstService:5,gstProduct:18,gstIncl:true,lateCancelMin:15,seats:{Hair:3,Skin:2,Nails:2,More:1},billNote:"Thank you. See you again!"},s.settings);return s}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.ver===VER)return norm(v)}catch(e){}const s=norm(seed());try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
 function save(){vers++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.dispatchEvent(new Event("ndd-demo-changed"))}
 function seed(){
@@ -63,16 +64,16 @@ function seed(){
       {code:"GLOW15",type:"percent",value:15,min:0,scope:"booking",until:addDays(t,60),max:100,uses:0,active:true,note:"15% off any booking"}],
     giftcards:[{code:"GC-DEMO-0500",initial:500,balance:500,buyer:"Demo",recipient:"",message:"Demo gift card — try it at checkout",created:t,demo:true}],
     plans:[
-      {id:"hair5",name:"Hair care pack",category:"Hair",sessions:5,price:2199,validDays:180,perks:"5 hair services of up to ₹499 each. Save about 12%."},
-      {id:"glow4",name:"Glow pass",category:"Skin",sessions:4,price:4399,validDays:180,perks:"4 facials or skin services. Save about 15%."},
-      {id:"nails4",name:"Mani-pedi club",category:"Nails",sessions:4,price:2199,validDays:180,perks:"4 manicures or pedicures. Save about 12%."}],
+      {id:"hair5",name:"Haircut pass",category:"Hair",serviceIds:["haircut"],sessions:5,price:2199,validDays:180,perks:""},
+      {id:"glow4",name:"Facial pass",category:"Skin",serviceIds:["facial"],sessions:4,price:4399,validDays:180,perks:""},
+      {id:"nails4",name:"Manicure and pedicure pass",category:"Nails",serviceIds:["manicure","pedicure"],sessions:4,price:2199,validDays:180,perks:""}],
     owned:[],
     banners:[
-      {id:"BN-1",title:"Welcome offer",text:"10% off your first visit. Use code WELCOME10.",image:"assets/p-nb-g1.webp",cta:"Book now",link:"#booking",from:"",until:"",order:1,active:true,branches:[]},
-      {id:"BN-2",title:"Glow pass",text:"4 facials, one pass. Save about 15%.",image:"assets/p-rr-skin.webp",cta:"See passes",link:"#plans",from:"",until:"",order:2,active:true,branches:[]},
-      {id:"BN-3",title:"Gift a salon day",text:"Digital gift cards, sent in seconds.",image:"assets/p-nb-g5.webp",cta:"Gift a card",link:"#plans",from:"",until:"",order:3,active:true,branches:[]}],
+      {id:"BN-1",title:"Welcome offer",text:"10% off your first visit.",image:"assets/p-nb-g1.webp",cta:"Use this offer",code:"WELCOME10",link:"#booking",from:"",until:"",order:1,active:true,branches:[]},
+      {id:"BN-2",title:"Facial pass",text:"4 facials for one lower price.",image:"assets/p-rr-skin.webp",cta:"See passes",link:"#plans",from:"",until:"",order:2,active:false,branches:[]},
+      {id:"BN-3",title:"Gift cards",text:"Give someone a salon visit.",image:"assets/p-nb-g5.webp",cta:"Gift a card",link:"#plans",from:"",until:"",order:3,active:false,branches:[]}],
     staff:{},catalog:{services:{},products:{},addedServices:[],addedProducts:[]},
-    settings:{cancelHours:4,pointsPerHundred:10,pointValue:1,maxPointsPct:20,referralBonus:100,pointsMin:50}};
+    mig:1,settings:{cancelHours:4,pointsPerHundred:5,pointValue:1,maxPointsPct:20,referralBonus:100,pointsMin:50}};
 }
 
 // ── Catalogue overlay (admin edits on top of the sheet / built-in content) ────
@@ -99,6 +100,7 @@ function staffCfg(id){if(!S.staff[id])S.staff[id]={days:{},leave:[]};return S.st
 function dayCfg(id,dow){const d=(S.staff[id]&&S.staff[id].days&&S.staff[id].days[dow]);return Object.assign({on:true,start:null,end:null,bs:810,be:870},d||{})}
 function onLeave(id,iso){return ((S.staff[id]&&S.staff[id].leave)||[]).some(l=>iso>=l.from&&iso<=l.to)}
 function eligible(branch,svcId){return base().artists.filter(a=>a.active!==false&&(!a.branches||!a.branches.length||a.branches.includes(branch))&&(a.capabilities||[]).includes(svcId))}
+function newRef(){for(let k=0;;k++){const id="BK-"+Math.floor(k<50?1000+Math.random()*8999:10000+Math.random()*89999);if(!S.bookings.some(b=>b.id===id))return id}}
 const busyStatus=b=>b.status==="booked"||b.status==="completed";
 // A visit can hold several services, done one after another: b.items = [{serviceId,serviceName,artistId,time,dur,price}].
 // Older and seeded bookings have no items; they read as a single part.
@@ -115,8 +117,12 @@ function artistFree(a,branch,iso,t,dur,ignoreId){
 function freeSlot(branch,svcId,artistId,iso,t,dur,ignoreId){
   const info=SalonData.dayInfo(base(),branch,iso);if(info.closed||t<info.open||t+dur>info.close)return null;
   if(artistId&&artistId!=="any"){const a=base().artists.find(x=>x.id===artistId);return a&&a.active!==false&&(!a.branches||!a.branches.length||a.branches.includes(branch))&&artistFree(a,branch,iso,t,dur,ignoreId)?a.id:null}
-  const list=eligible(branch,svcId);if(!list.length)return "walk-in";
-  const free=list.filter(a=>artistFree(a,branch,iso,t,dur,ignoreId));if(!free.length)return null;
+  const list=eligible(branch,svcId);
+  // Nobody is listed for this service yet, so count chairs: only so many guests can have it at once.
+  // The same count applies while the only names are stand-ins: they must not make a salon look full.
+  const chair=()=>{const c=(svcById(svcId)||{}).category,used=S.bookings.filter(b=>b.id!==ignoreId&&b.branch===branch&&b.date===iso&&busyStatus(b)&&partsOf(b).some(p=>(svcById(p.serviceId)||{}).category===c&&t<p.time+p.dur&&t+dur>p.time)).length;return used<(+S.settings.seats[c]||1)?"walk-in":null};
+  if(!list.length)return chair();
+  const free=list.filter(a=>artistFree(a,branch,iso,t,dur,ignoreId));if(!free.length)return list.every(SalonData.isSample)?chair():null;
   const load=a=>S.bookings.filter(b=>b.date===iso&&busyStatus(b)&&partsOf(b).some(p=>p.artistId===a.id)).length;
   free.sort((x,y)=>load(x)-load(y));return free[0].id}
 // Fits a whole visit starting at t: services back to back, each with someone who can do it.
@@ -206,9 +212,14 @@ function influencerUses(branch,from,to,infId){
   return S.bookings.map(b=>row(b,"booking")).concat(S.orders.map(o=>row(o,"order")),deskBills().map(b=>row(b,"bill"))).filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at))}
 function giftBalance(code){const g=S.giftcards.find(x=>x.code===String(code||"").trim().toUpperCase());return g?g.balance:null}
 function myPoints(u){return u?u.points||0:0}
+const planCovers=(p,svc)=>!!p&&(p.serviceIds&&p.serviceIds.length?p.serviceIds.includes(svc.id):p.category===svc.category);
+// What a pass covers and what it really saves at this branch, worked out from today's prices.
+function planInfo(p,branch){const l=(p.serviceIds||[]).map(svcById).filter(Boolean);if(!l.length)return {what:p.perks||p.sessions+" visits",save:"",services:""};
+  const names=l.map(s=>s.name).join(" or "),cuts=l.map(s=>priceOf(s.id,branch)*p.sessions-p.price).sort((a,b)=>a-b),lo=cuts[0],hi=cuts[cuts.length-1];
+  return {services:names,what:p.sessions+" visits for "+names+".",save:lo<=0?"":lo===hi?"You save "+rupee(lo)+".":"You save "+rupee(lo)+" to "+rupee(hi)+"."}}
 function membershipFor(who,svc){
   if(!svc)return null;const t=today();
-  return S.owned.find(m=>m.remaining>0&&m.expires>=t&&((who.userId&&m.userId===who.userId)||(who.phone&&clean(m.phone)===clean(who.phone)))&&S.plans.find(p=>p.id===m.planId).category===svc.category)||null}
+  return S.owned.find(m=>m.remaining>0&&m.expires>=t&&((who.userId&&m.userId===who.userId)||(who.phone&&clean(m.phone)===clean(who.phone)))&&planCovers(S.plans.find(p=>p.id===m.planId),svc))||null}
 // A pass covers one service per visit: the dearest one it is valid for.
 function passFor(who,ids,branch){let best=null;ids.forEach(id=>{const svc=svcById(id),m=membershipFor(who,svc),amount=svc?priceOf(id,branch):0;if(m&&(!best||amount>best.amount))best={membership:m,service:svc,amount}});return best}
 // Price a basket. kind = "booking" | "order". lines are {amount}.
@@ -315,7 +326,11 @@ const API={
   trackCodeVisit(code){const c=API.codeInfo(code);if(!c)return;S.codeVisits.push({code:c.code,influencerId:c.influencerId||"",day:today()});S.codeVisits=S.codeVisits.slice(-2000);save()},
   influencerReport(branch,from,to){return S.influencers.map(inf=>{const u=influencerUses(branch,from,to,inf.id),live=u.filter(r=>!r.lost),done=u.filter(r=>r.done),sum=(l,k)=>l.reduce((n,r)=>n+r[k],0);
     return {influencer:inf,codes:S.coupons.filter(c=>c.influencerId===inf.id),clicks:S.codeVisits.filter(v=>v.influencerId===inf.id&&v.day>=from&&v.day<=to).length,uses:u.length,customers:new Set(live.map(r=>r.phone)).size,newCustomers:live.filter(r=>r.isNew).length,lost:u.length-live.length,discount:sum(live,"discount"),booked:sum(live,"net"),earned:sum(done,"net"),commission:Math.round(sum(done,"commission"))}})},
-  staffNames,
+  staffNames,planInfo,
+  // Names a customer may see: stand-in people are left out.
+  staffPublic:b=>[...new Set(partsOf(b).map(p=>base().artists.find(a=>a.id===p.artistId)).filter(a=>a&&!SalonData.isSample(a)).map(a=>a.name))].join(" & "),
+  // Guests find their visit with the reference and the mobile number they booked with.
+  findBooking(ref,phone){const r=String(ref||"").toUpperCase().replace(/[^0-9]/g,""),p=SalonData.mobile(phone);return (r&&p&&S.bookings.find(b=>b.id==="BK-"+r&&clean(b.phone)===p))||null},
   BRANCHES,DEMO_OTP,rupee,clean,
   // —— catalogue
   applyCatalog:data=>applyCatalog(data),
@@ -334,8 +349,8 @@ const API={
   // —— auth
   me:user,
   signIn({provider,name,email,phone,refCode,otp}){
-    if(provider==="phone"){if(otp!==DEMO_OTP)return {ok:false,msg:"Wrong code. In this demo the code is "+DEMO_OTP+"."};if(clean(phone).length<10)return {ok:false,msg:"Enter a 10-digit mobile number."}}
-    else if(!/^\S+@\S+\.\S+$/.test(email||""))return {ok:false,msg:"Enter a valid email address."};
+    if(provider==="phone"){if(otp!==DEMO_OTP)return {ok:false,msg:"That code is not right. Type "+DEMO_OTP+"."};if(!SalonData.mobile(phone))return {ok:false,msg:"Please type your 10-digit mobile number."}}
+    else if(!/^\S+@\S+\.\S+$/.test(email||""))return {ok:false,msg:"Please type your full email address."};
     const key=provider==="phone"?"ph:"+clean(phone):"em:"+String(email).toLowerCase();let u=S.users[key],isNew=false;
     if(!u){isNew=true;u=S.users[key]={id:key,provider,name:name||"",email:email||"",phone:clean(phone),points:0,ref:"ND-"+Math.random().toString(36).slice(2,6).toUpperCase(),created:new Date().toISOString()};
       if(refCode){const f=Object.values(S.users).find(x=>x.ref===String(refCode).trim().toUpperCase()&&x.id!==key);if(f){f.points+=S.settings.referralBonus;u.points+=S.settings.referralBonus;u.referredBy=f.id}}}
@@ -359,12 +374,15 @@ const API={
   checkCoupon,giftBalance,membershipFor,myPoints,
   createBooking(i){
     const ids=[...new Set(i.serviceIds&&i.serviceIds.length?i.serviceIds:[i.serviceId])],svcs=ids.map(svcById);if(!svcs.length||!svcs.every(Boolean))return {ok:false,msg:"Choose a service."};
+    if(!i.source&&!SalonData.mobile(i.phone))return {ok:false,msg:"Please type a real 10-digit mobile number."};
+    if(!i.source&&svcs.some(s=>s.enquire))return {ok:false,msg:"Please talk to the salon first for "+svcs.find(s=>s.enquire).name+"."};
+    {const len=svcs.reduce((n,s)=>n+s.duration,0),who=x=>String(x||"").trim().toLowerCase();if(S.bookings.some(b=>b.status==="booked"&&b.date===i.date&&clean(b.phone)&&clean(b.phone)===clean(i.phone)&&who(b.name)===who(i.name)&&i.time<b.time+b.dur&&i.time+len>b.time))return {ok:false,msg:i.name+" already has a visit at that time. Pick another time, or type the other person's name."}}
     const plan=planVisit(i.branch,visitList(ids,i.artistId),i.date,i.time);if(!plan)return {ok:false,msg:"Sorry, that time was just taken. Please pick another."};
     const items=plan.map((p,k)=>Object.assign(p,{serviceName:svcs[k].name,price:priceOf(p.serviceId,i.branch)}));
     const u=user(),phone=clean(i.phone),sub=items.reduce((n,p)=>n+p.price,0),names=svcs.map(s=>s.name).join(" + "),dur=items.reduce((n,p)=>n+p.dur,0);
     const pass=i.useMembership?passFor({userId:u&&u.id,phone},ids,i.branch):null,mem=pass&&pass.membership;
     const q=quote({kind:"booking",subtotal:sub,coupon:i.coupon,points:i.points||0,giftCode:i.giftCode,useMembership:!!mem,membershipId:mem&&mem.id,memberAmount:pass?pass.amount:0,phone,userId:u&&u.id});
-    const b={id:"BK-"+(1000+Math.floor(Math.random()*8999)),userId:u?u.id:null,name:i.name,phone,email:i.email||(u&&u.email)||"",branch:i.branch,serviceId:ids[0],serviceName:names,artistId:items[0].artistId,items,date:i.date,time:i.time,dur,price:sub,discount:q.couponDiscount,gift:q.gift,points:q.points,member:q.member,total:q.total,coupon:q.coupon||"",influencerId:codeOwner(q.coupon),membershipId:mem?mem.id:"",pay:i.pay||"salon",paid:!!i.paid,payRef:i.payRef||"",notes:i.notes||"",status:"booked",created:new Date().toISOString(),source:i.source||"website"};
+    const b={id:newRef(),userId:u?u.id:null,name:i.name,phone,email:i.email||(u&&u.email)||"",branch:i.branch,serviceId:ids[0],serviceName:names,artistId:items[0].artistId,items,date:i.date,time:i.time,dur,price:sub,discount:q.couponDiscount,gift:q.gift,points:q.points,member:q.member,total:q.total,coupon:q.coupon||"",influencerId:codeOwner(q.coupon),membershipId:mem?mem.id:"",pay:i.pay||"salon",paid:!!i.paid,payRef:i.payRef||"",notes:i.notes||"",status:"booked",created:new Date().toISOString(),source:i.source||"website"};
     if(q.coupon){const c=S.coupons.find(x=>x.code===q.coupon);if(c)c.uses++}
     if(q.gift){const g=S.giftcards.find(x=>x.code===String(i.giftCode).trim().toUpperCase());g.balance-=q.gift;b.giftCode=g.code}
     if(q.points&&u)u.points-=q.points;
@@ -374,11 +392,13 @@ const API={
     const msg="Booked: "+names+" at "+where+", "+when+(team?" with "+team:"")+". Ref "+b.id+".";
     if(b.email)notify("email",b.email,"Booking confirmation. "+msg,{ref:b.id});
     notify("whatsapp","+91"+phone,"Hi "+b.name+", "+msg+" Reply CANCEL to cancel.",{ref:b.id});
-    notify("sms","+91"+phone,"Reminder (24 h before): "+names+" tomorrow "+fmtTime(b.time)+" at "+where+".",{ref:b.id,scheduled:true,at2:addDays(b.date,-1)});
+    if(b.date>today())notify("sms","+91"+phone,"Reminder (24 h before): "+names+" tomorrow "+fmtTime(b.time)+" at "+where+".",{ref:b.id,scheduled:true,at2:addDays(b.date,-1)});
     notify("staff",where+" team","New booking "+b.id+": "+names+", "+when+", "+b.name+" ("+phone+")."+(b.coupon?" Code "+b.coupon+(influencerOf(b)?" from "+influencerOf(b).name:"")+".":""),{ref:b.id});
     save();return {ok:true,booking:b}},
   myBookings(){const u=user();if(!u)return [];return S.bookings.filter(b=>b.userId===u.id||(u.phone&&clean(b.phone)===u.phone)).sort((a,b)=>(b.date+pad(b.time)).localeCompare(a.date+pad(a.time)))},
   canChange(b){if(b.status!=="booked")return {ok:false,msg:"This booking is "+b.status+"."};const start=new Date(b.date+"T00:00:00");start.setMinutes(b.time);const hrs=(start-new Date())/36e5;
+    // Booked by mistake, or booked for today: a short window to undo it online.
+    if(hrs>0&&b.created&&Date.now()-new Date(b.created)<S.settings.lateCancelMin*6e4)return {ok:true};
     if(hrs<S.settings.cancelHours)return {ok:false,msg:hrs<0?"This visit has passed.":"Changes close "+S.settings.cancelHours+" hours before the visit. Please call the salon."};return {ok:true}},
   cancelBooking(id,byAdmin){const b=S.bookings.find(x=>x.id===id);if(!b)return {ok:false,msg:"Not found."};
     if(!byAdmin){const c=API.canChange(b);if(!c.ok)return c}else if(b.status!=="booked")return {ok:false,msg:"Already "+b.status+"."};
@@ -452,7 +472,7 @@ const API={
     if(email)notify("email",email,"Gift card "+code+" · "+rupee(amount)+". "+(message||""),{ref:code});save();return {ok:true,card:g}},
   // —— memberships
   plans:()=>S.plans.slice(),
-  savePlan(p){const i=S.plans.findIndex(x=>x.id===p.id);if(i>=0)Object.assign(S.plans[i],p);else S.plans.push(Object.assign({id:"plan-"+uid("x").toLowerCase(),validDays:180},p));save()},
+  savePlan(p){const i=S.plans.findIndex(x=>x.id===p.id);if(i>=0){if(p.category&&p.category!==S.plans[i].category)delete S.plans[i].serviceIds;Object.assign(S.plans[i],p)}else S.plans.push(Object.assign({id:"plan-"+uid("x").toLowerCase(),validDays:180},p));save()},
   deletePlan(id){S.plans=S.plans.filter(x=>x.id!==id);save()},
   buyPlan(planId,who){const p=S.plans.find(x=>x.id===planId);if(!p)return {ok:false,msg:"Plan not found."};const m={id:uid("MB"),planId,userId:who.userId||null,phone:clean(who.phone),name:who.name,remaining:p.sessions,expires:addDays(today(),p.validDays),bought:today(),price:p.price};S.owned.push(m);
     notify("whatsapp","+91"+clean(who.phone),"Welcome to "+p.name+": "+p.sessions+" sessions, valid till "+fmtDate(m.expires)+". Pick “Use my pass” when you book.",{ref:m.id});save();return {ok:true,membership:m}},

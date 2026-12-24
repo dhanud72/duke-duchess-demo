@@ -15,18 +15,18 @@ function set(t){if(ALL.indexOf(t)<0||t===cur)return;cur=t;try{localStorage.setIt
   paintButtons();window.dispatchEvent(new Event("ndd-theme-changed"))}
 window.NDDTheme={get:function(){return cur},set:set,writeNdd:function(){document.write(link("ndd"))},writeTheme:function(){document.write(link("theme"))}};
 
-var CSS=".themebar{position:relative;z-index:40;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:5px max(14px,env(safe-area-inset-right)) 5px max(14px,env(safe-area-inset-left));font:600 10px/1 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}"+
-".themebar .tb-l{margin-right:6px;opacity:.85}.themebar button{min-height:30px;padding:0 12px;border:1px solid var(--tb-line);background:transparent;color:var(--tb-fg);font:inherit;cursor:pointer;border-radius:var(--tb-r,0)}"+
+var CSS=".themebar{position:relative;z-index:40;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:14px 0 0;width:100%;font:600 13px/1 'DM Sans',Arial,sans-serif}"+
+".themebar .tb-l{margin-right:6px;opacity:.85}.themebar button{min-height:44px;padding:0 12px;border:1px solid var(--tb-line);background:transparent;color:var(--tb-fg);font:inherit;cursor:pointer;border-radius:var(--tb-r,0)}"+
 ".themebar button[aria-pressed=true]{background:var(--tb-on-bg);color:var(--tb-on-fg);border-color:var(--tb-on-bg)}"+
-"[data-theme=dark] .themebar{--tb-bg:#0A0908;--tb-fg:#B9AA9C;--tb-line:#3A322D;--tb-on-bg:#D8BFA9;--tb-on-fg:#1A1410;--tb-r:0;border-bottom:1px solid #2A2420}"+
-"[data-theme=beige] .themebar{--tb-bg:#F8F1E7;--tb-fg:#5E5046;--tb-line:rgba(59,42,32,.25);--tb-on-bg:#3B2A20;--tb-on-fg:#fff;--tb-r:999px;border-bottom:1px solid rgba(160,111,73,.2)}"+
-"[data-theme=sky] .themebar{--tb-bg:#F6FAFD;--tb-fg:#526A82;--tb-line:rgba(31,51,71,.22);--tb-on-bg:#1F3347;--tb-on-fg:#fff;--tb-r:999px;border-bottom:1px solid rgba(76,155,214,.2)}"+
-".themebar{background:var(--tb-bg);color:var(--tb-fg)}@media(max-width:480px){.themebar .tb-l{display:none}.themebar{justify-content:center}}";
+"[data-theme=dark] .themebar{--tb-bg:#0A0908;--tb-fg:#B9AA9C;--tb-line:#3A322D;--tb-on-bg:#D8BFA9;--tb-on-fg:#1A1410;--tb-r:0}"+
+"[data-theme=beige] .themebar{--tb-bg:#F8F1E7;--tb-fg:#5E5046;--tb-line:rgba(59,42,32,.25);--tb-on-bg:#3B2A20;--tb-on-fg:#fff;--tb-r:999px}"+
+"[data-theme=sky] .themebar{--tb-bg:#F6FAFD;--tb-fg:#526A82;--tb-line:rgba(31,51,71,.22);--tb-on-bg:#1F3347;--tb-on-fg:#fff;--tb-r:999px}"+
+".themebar{background:transparent;color:inherit}.themebar button{color:inherit;border-color:currentColor}@media(max-width:480px){.themebar{justify-content:flex-start}}";
 var st=document.createElement("style");st.setAttribute("data-ndd","themebar");st.textContent=CSS;document.head.appendChild(st);
 
-function mount(){if(document.querySelector(".themebar"))return;var bar=document.createElement("div");bar.className="themebar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Appearance");
-  bar.innerHTML='<span class="tb-l">Appearance</span><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="beige">Light · Beige</button><button type="button" data-theme-set="sky">Light · Sky</button>';
-  document.body.insertBefore(bar,document.body.firstChild);paintButtons()}
+function mount(){if(document.querySelector(".themebar"))return;var host=document.querySelector("footer .container,.nd-foot .in");if(!host)return;var bar=document.createElement("div");bar.className="themebar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Appearance");
+  bar.innerHTML='<span class="tb-l">Colours</span><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="beige">Beige</button><button type="button" data-theme-set="sky">Sky</button>';
+  host.appendChild(bar);paintButtons()}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-theme-set]");if(b)set(b.getAttribute("data-theme-set"))});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 })();
