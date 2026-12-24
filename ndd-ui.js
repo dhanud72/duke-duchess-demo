@@ -76,7 +76,7 @@ window.NDDUI=UI;
 UI.renderFaq();window.addEventListener("ndd-demo-changed",()=>{UI.renderFaq()});
 // ── One honest line while this is a preview. Set PREVIEW to false on the day the salon goes live. ──
 const PREVIEW=true;
-if(PREVIEW&&(document.querySelector("footer"))){const n=document.createElement("p");n.className="previewnote";n.textContent="Preview for the salon. Prices and products are examples.";document.body.insertBefore(n,document.body.firstChild)}
+if(PREVIEW&&(document.querySelector("footer"))){const n=document.createElement("p");n.className="previewnote";n.textContent="Preview for the salon. Products and passes are examples.";document.body.insertBefore(n,document.body.firstChild)}
 document.addEventListener("DOMContentLoaded",UI.consent);
 if(document.readyState!=="loading")UI.consent();
 })();

@@ -196,3 +196,11 @@ footer .themebar button[aria-pressed=true]{background:#fff!important;color:#1A14
 }
 @media(max-width:700px){.wiztop p{gap:0!important}.wiztop p .linkbtn{margin-left:8px!important}}
 @media(max-width:380px){.wiztop{gap:4px!important}.wiztop p b{font-size:14px}.wiztop .langbar button{padding:0 5px;font-size:13px!important}.wiztop p .linkbtn{margin-left:4px!important}}
+
+/* Men or women: the first question of the booking */
+.menugroup{border-top:1px solid #0002}.menugroup>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font-weight:600;font-size:16px}.menugroup>summary::-webkit-details-marker{display:none}.menugroup>summary b{flex:1}.menugroup>summary span{font-size:14px;font-weight:500;opacity:.85}.menugroup>summary:after{content:"+";width:22px;text-align:center;font-size:22px}.menugroup[open]>summary:after{content:"–"}
+.egtag{font:600 13px "DM Sans",sans-serif!important;opacity:.75}
+
+.svcgroup h4,.menugroup h4{margin:6px 0 8px!important;font:700 15px "DM Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif!important;letter-spacing:0;text-transform:none}
+.menugroup h4{margin-top:16px!important}
+@media(max-width:700px){.splitlogo{width:min(61vw,243px,26.5vh)!important;min-width:0!important}}

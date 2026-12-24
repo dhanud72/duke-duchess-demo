@@ -154,7 +154,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("[data-review]"))retu
 
 // ── Passes, gift cards, loyalty ──────────────────────────────────────────────────
 function renderPlans(){
-  $("planGrid").innerHTML=A.plans().map(p=>{const i=A.planInfo(p,currentBranch);return '<article class="nd-card"><h3>'+E(p.name)+'</h3><p>'+E(i.what)+(i.save?' <b>'+E(i.save)+'</b>':'')+'</p><div class="nd-priceline"><b>'+money(p.price)+'</b><span>use within '+Math.round(p.validDays/30)+' months</span></div><button type="button" class="btn small" data-plan="'+E(p.id)+'">See this pass</button></article>'}).join("");
+  $("planGrid").innerHTML=A.plans().map(p=>{const i=A.planInfo(p,currentBranch);return '<article class="nd-card"><h3>'+E(p.name)+(p.sample?' <small class="egtag">Example</small>':'')+'</h3><p>'+E(i.what)+(i.save?' <b>'+E(i.save)+'</b>':'')+'</p><div class="nd-priceline"><b>'+money(p.price)+'</b><span>use within '+Math.round(p.validDays/30)+' months</span></div><button type="button" class="btn small" data-plan="'+E(p.id)+'">See this pass</button></article>'}).join("");
   const u=A.me(),st=A.settings(),back=st.pointsPerHundred*st.pointValue;
   $("loyaltyCard").innerHTML='<h3>Loyalty points</h3><p>Get '+money(back)+' back in points for every ₹100 you spend. Use points for up to '+st.maxPointsPct+'% of a bill.</p>'+
    (u?'<div class="nd-priceline"><b>'+u.points+' points</b><span>= '+money(u.points*st.pointValue)+'</span></div><p>Your referral code: <b class="nd-code">'+E(u.ref)+'</b>. A friend who joins with it gets '+money(st.referralBonus)+' of points, and so do you.</p>':'<button type="button" class="btn small" data-signin>Sign in to collect points</button>')}

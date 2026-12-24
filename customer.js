@@ -4,7 +4,6 @@ let data=NDD_API.applyCatalog(SalonData.load());
 const BRANCHES={
  "RR Nagar":{key:"rr",label:"R R Nagar",name:"R R Nagar",title:"Inside our R R Nagar salon",intro:"Real photos of the salon you will visit.",gallery:[["Styling floor","Black styling chairs and round LED mirrors"],["Chairs and mirrors","Styling stations beside a stone-effect wall"],["Treatment room","Green treatment room with a facial chair"],["Styling corner","Styling chairs in the glass-walled corner"],["Our shopfront","New Duke and Duchess shopfront with the red sign"]]},
  "Nagarabhavi":{key:"nb",label:"Nagarabhavi",name:"Nagarabhavi",title:"Inside our Nagarabhavi salon",intro:"Real photos of the salon you will visit.",gallery:[["Reception","Reception desk with the Duke and Duchess wall mural"],["Styling floor","Styling chairs and gold-framed mirrors"],["Care shelf","Product shelving beside the wall mural"],["Treatment room","Private treatment room"],["Pedicure lounge","Pedicure and manicure lounge"]]}};
-const CATEGORY_LABEL={Hair:"Hair",Skin:"Skin",Nails:"Nails",More:"Bridal & makeup"};
 const BRANCH_KEY="ndd-branch",BAG_KEY="ndd-bag",ME_KEY="ndd-customer",LAST_KEY="ndd-last-visit";
 let currentBranch="RR Nagar";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -52,8 +51,8 @@ function renderAnnouncement(){const s=data.settings,show=s.announcement&&(!s.ann
   $("announce").hidden=!show||hidden;$("announceText").textContent=show?s.announcement:""}
 
 // ── Booking: services → day and time → you ───────────────────────────────────
-const MAX_SVCS=4;
-const bk={step:1,cat:"All",svcs:[],artist:"any",date:null,time:null};
+const MAX_SVCS=6;
+const bk={step:1,svcs:[],artist:"any",date:null,time:null};
 const svcsOf=()=>bk.svcs.map(id=>data.services.find(s=>s.id===id)).filter(Boolean);
 const visitDur=()=>svcsOf().reduce((n,s)=>n+s.duration,0);
 const durText=SalonData.durText;
@@ -73,11 +72,11 @@ function tidyBooking(){bk.svcs=bk.svcs.filter(id=>services().some(s=>s.id===id))
 // One tap to repeat the last visit booked on this device.
 function lastVisit(){const v=store.get(LAST_KEY,null);if(!v||!Array.isArray(v.ids))return null;const l=v.ids.map(id=>services().find(s=>s.id===id));return l.length&&l.every(Boolean)?l:null}
 function renderStep1(){const again=!bk.svcs.length&&lastVisit();$("againBox").hidden=!again;$("againBox").innerHTML=again?'<button type="button" class="againbtn" data-again><small>Same as last time?</small><b>'+H(again.map(s=>s.name).join(" + "))+' →</b></button>':"";
-  const list=services(),cats=["Hair","Skin","Nails","More"].filter(c=>list.some(s=>s.category===c));
-  // Phones start with the first group open, so the page stays short. Bigger screens show everything.
-  if(!bk.open)bk.open=innerWidth>700?cats.slice():[cats[0]];if(bk.cat!=="All"&&!bk.open.includes(bk.cat))bk.open.push(bk.cat);
-  const card=s=>{const on=bk.svcs.includes(s.id),ask=!!s.enquire;return '<button type="button" class="svccard'+(on?" sel":"")+(ask?" ask":"")+'" '+(ask?'data-ask="':'aria-pressed="'+on+'" data-svc="')+H(s.id)+'"><i aria-hidden="true">'+(ask?"?":"✓")+'</i><div><b>'+H(s.name)+'</b>'+(s.description?'<span>'+H(s.description)+'</span>':'')+'</div><em>'+H(priceText(s))+'<small>'+(ask?"Talk to us":durText(s.duration))+'</small></em></button>'};
-  $("svcGrid").innerHTML=cats.length?cats.map(c=>{const l=list.filter(s=>s.category===c),n=l.filter(s=>bk.svcs.includes(s.id)).length;return '<details class="svcgroup" data-group="'+c+'"'+(bk.open.includes(c)||n?" open":"")+'><summary><b>'+H(CATEGORY_LABEL[c]||c)+'</b><span>'+(n?n+" chosen":l.length+(l.length===1?" service":" services"))+'</span></summary><div>'+l.map(card).join("")+'</div></details>'}).join(""):'<p class="wizhint">No services are listed for '+H(branchLabel(currentBranch))+' yet. Please call us.</p>'}
+  const groups=SalonData.topics(services());
+  // The first group is open; the rest open with a tap, so the list stays short.
+  if(!bk.open){const mine=groups.filter(g=>g.list.some(s=>bk.svcs.includes(s.id)));bk.open=(mine.length?mine:groups.slice(0,1)).map(g=>g.key)}
+  const card=s=>{const on=bk.svcs.includes(s.id),ask=!!s.enquire;return '<button type="button" class="svccard'+(on?" sel":"")+(ask?" ask":"")+'" '+(ask?'data-ask="':'aria-pressed="'+on+'" data-svc="')+H(s.id)+'"><i aria-hidden="true">'+(ask?"?":"✓")+'</i><div><b>'+H(SalonData.shortName(s))+'</b>'+(s.description?'<span>'+H(s.description)+'</span>':'')+'</div><em>'+H(priceText(s))+'<small>'+(ask?"Talk to us":durText(s.duration))+'</small></em></button>'};
+  $("svcGrid").innerHTML=groups.length?groups.map(g=>{const l=g.list,n=l.filter(s=>bk.svcs.includes(s.id)).length,low=Math.min(...l.map(s=>SalonData.priceFor(s,currentBranch)||1e9));return '<details class="svcgroup" data-group="'+H(g.key)+'"'+(bk.open.includes(g.key)?" open":"")+'><summary><b>'+H(g.group)+'</b><span>'+(n?n+" chosen":l.length===1?money(low):"From "+money(low))+'</span></summary>'+g.parts.map(p=>(p.head?'<h4>'+p.head+'</h4>':"")+'<div>'+p.list.map(card).join("")+'</div>').join("")+'</details>'}).join(""):'<p class="wizhint">No services are listed for '+H(branchLabel(currentBranch))+' yet. Please call us.</p>'}
 // Bridal and makeovers need a talk first, so they go to WhatsApp or a call instead of a time slot.
 function askFirst(id){const s=data.services.find(x=>x.id===id);if(!s)return;const text="Hello New Duke & Duchess ("+branchLabel(currentBranch)+"), I want to ask about "+s.name+". ";
   const d=NDDUI.dialog('<h2>'+H(s.name)+'</h2><p class="nd-sub">'+H(priceText(s))+'. The price depends on what you want, so talk to us first. We then fix the day and time with you.</p><div class="nd-actions"><button type="button" class="nd-btn gold" data-w>Ask on WhatsApp</button><a class="nd-btn" href="tel:'+phoneOf().replace(/[^+0-9]/g,"")+'">Call us</a></div>');
@@ -104,7 +103,7 @@ function renderTimes(){if(!bk.date){$("timeLabel").textContent="There is no free
 function renderSummary(){const who=bk.artist!=="any"?team().find(a=>a.id===bk.artist):null,l=svcsOf(),sum=l.reduce((n,s)=>n+(SalonData.priceFor(s,currentBranch)||0),0);renderVisit();
   $("bookingSummary").textContent=bk.step===1&&l.length?l.map(s=>s.name).join(" + ")+" · "+durText(visitDur())+(sum?" · "+(l.some(s=>s.from)?"from ":"")+money(sum):""):"";
   if(bk.step!==3||bk.time==null||!$("bkCheck"))return;const row=(l,v,to)=>'<div><span>'+l+'</span><p style="margin:0">'+v+'</p>'+(to?'<button type="button" class="linkbtn" data-to="'+to+'" aria-label="Change '+l.toLowerCase()+'">Change</button>':'')+'</div>';
-  $("bkCheck").innerHTML='<h4>Your booking</h4>'+row("What",l.map(s=>H(s.name)).join("<br>")+(l.some(s=>s.from)?'<small>The price can be higher for long hair. We tell you before we start.</small>':"")+(who?'<small>with '+H(who.name)+'</small>':''),1)+row("When",'<b>'+H(dayWord(bk.date))+', '+clock(bk.time)+'</b><small>Done by about '+clock(bk.time+visitDur())+'</small>',2)+row("Where",H(branchLabel(currentBranch))+'<small>'+H(currentBranch==="RR Nagar"?data.business.rrAddress:data.business.nagarabhaviAddress)+'</small>')}
+  $("bkCheck").innerHTML='<h4>Your booking</h4>'+row("What",l.map(s=>H(s.name)).join("<br>")+[...new Set(l.filter(s=>s.from).map(s=>s.fromNote||"The price can be higher for long hair. We tell you before we start."))].map(x=>'<small>'+H(x)+'</small>').join("")+(who?'<small>with '+H(who.name)+'</small>':''),1)+row("When",'<b>'+H(dayWord(bk.date))+', '+clock(bk.time)+'</b><small>Done by about '+clock(bk.time+visitDur())+'</small>',2)+row("Where",H(branchLabel(currentBranch))+'<small>'+H(currentBranch==="RR Nagar"?data.business.rrAddress:data.business.nagarabhaviAddress)+'</small>')}
 // The chosen services, shown on every step so they can be removed or added to.
 function renderVisit(){const l=svcsOf(),box=$("visitBox");box.hidden=!l.length||bk.step!==2;if(box.hidden){box.innerHTML="";return}
   const priced=l.map(s=>SalonData.priceFor(s,currentBranch)||0),sum=priced.reduce((a,b)=>a+b,0),open=priced.some(p=>!p);
@@ -126,11 +125,11 @@ function goStep(n,fromBack){if(n<1||n>3||!reachable(n))return;const moved=n!==bk
   const v=document.querySelector('.wizview[data-view="'+n+'"]');const f=v&&v.querySelector("button.sel,button:not([disabled]),input");if(f)f.focus({preventScroll:true})}
 function goToBooking(){$("booking").scrollIntoView({behavior:"smooth"});history.replaceState({step:bk.step},"","#booking")}
 // ids: one service id or a list. add=true keeps what is already chosen ("Book this" on a second service).
-function fillBooking(ids,artistId,add){ids=[].concat(ids).filter(id=>data.services.some(s=>s.id===id)).slice(0,MAX_SVCS);const ask=ids.find(id=>data.services.find(s=>s.id===id).enquire);if(ask){goToBooking();askFirst(ask);return}if(!ids.length)return;
+function fillBooking(ids,artistId,add){bk.open=null;ids=[].concat(ids).filter(id=>data.services.some(s=>s.id===id)).slice(0,MAX_SVCS);const ask=ids.find(id=>data.services.find(s=>s.id===id).enquire);if(ask){goToBooking();askFirst(ask);return}if(!ids.length)return;
   const had=add?bk.svcs:[],fresh=ids.filter(id=>!had.includes(id));
   if(had.length+fresh.length>MAX_SVCS){showToast("You can book up to "+MAX_SVCS+" services in one visit. For more, please call the salon.");goToBooking();return}
   if(had.length&&fresh.length)showToast(data.services.find(s=>s.id===fresh[0]).name+" added to your visit.");
-  bk.svcs=had.concat(fresh);bk.cat="All";if(!had.length||artistId)bk.artist=artistId||"any";bk.time=null;renderWizard();goStep(2);goToBooking()}
+  bk.svcs=had.concat(fresh);if(!had.length||artistId)bk.artist=artistId||"any";bk.time=null;renderWizard();goStep(2);goToBooking()}
 
 // ── Services, team, offers ────────────────────────────────────────────────
 function renderArtists(){const list=$("artistCards"),members=team();$("team").hidden=!members.length;list.innerHTML=members.length?members.map(a=>{const pic=a.photo?'<img loading="lazy" src="'+H(a.photo)+'" alt="Photo of '+H(a.name)+'">':'<div class="artistavatar">'+H(a.name.charAt(0))+'</div>';return '<article class="artistcard"><div class="artistphoto">'+pic+'</div><div class="artistbody"><small>'+H(a.role)+'</small><h3>'+H(a.name)+'</h3>'+(a.experience?'<p>'+H(a.experience)+'</p>':"")+(a.bio?'<p>'+H(a.bio)+'</p>':"")+'<button class="btn small" data-book-artist="'+H(a.id)+'">Book with '+H(a.name.split(" ")[0])+'</button></div></article>'}).join(""):'<p>No team profiles are listed for this branch yet.</p>'}
@@ -187,7 +186,7 @@ $("bookingForm").addEventListener("click",e=>{
   const to=e.target.closest("[data-to]");if(to){goStep(+to.dataset.to);return}
   const sn=e.target.closest("#soonBtn");if(sn){bk.date=sn.dataset.d;bk.time=+sn.dataset.t;renderWizard();goStep(3);return}
   if(e.target.closest("[data-moredays]")){bk.moreDays=true;renderStep2();return}
-  if(e.target.closest("[data-addmore]")){bk.cat="All";goStep(1);return}
+  if(e.target.closest("[data-addmore]")){goStep(1);return}
   const p=e.target.closest("[data-pro]");if(p){bk.artist=p.dataset.pro;renderWizard();return}
   const d=e.target.closest("[data-day]");if(d&&!d.disabled){bk.date=d.dataset.day;bk.time=null;renderWizard();return}
   const t=e.target.closest("[data-time]");if(t){bk.time=+t.dataset.time;renderWizard();goStep(3);return}
@@ -197,13 +196,13 @@ $("bookingForm").addEventListener("submit",e=>{e.preventDefault();$("formError")
   for(let n=1;n<=2;n++)if(!stepValid(n)){goStep(n);$("formError").textContent=["","Please choose a service.","Please choose a day and time."][n];return}
   const name=$("name").value.trim(),phone=cleanPhone($("phone").value);if(!name||!phone){$("nameErr").textContent=name?"":"Please type your name.";$("phoneErr").textContent=phone?"":"Please type your 10-digit mobile number.";$(name?"phone":"name").focus();return}
   store.set(ME_KEY,{name,phone});NDDX.bookSubmit()});
-$("svcGrid").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.group;if(!g)return;bk.open=(bk.open||[]).filter(x=>x!==g);if(e.target.open)bk.open.push(g);bk.cat="All"},true);
+$("svcGrid").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.group;if(!g)return;bk.open=(bk.open||[]).filter(x=>x!==g);if(e.target.open)bk.open.push(g)},true);
 // The phone's Back button goes one step back in the form instead of leaving the site.
 window.addEventListener("popstate",e=>{if(e.state&&e.state.step&&e.state.step!==bk.step)goStep(e.state.step,true)});
 
 // Everything else that is clicked
 document.addEventListener("click",e=>{
-  const a=e.target.closest("[data-book-artist]");if(a){const who=team().find(x=>x.id===a.dataset.bookArtist),cats=[...new Set(services().filter(s=>canDo(who,s.id)).map(s=>s.category))];bk.artist=who.id;bk.time=null;bk.cat=cats.length===1?cats[0]:"All";bk.step=1;renderWizard();goToBooking();showToast("Now choose a service with "+who.name+".");return}
+  const a=e.target.closest("[data-book-artist]");if(a){const who=team().find(x=>x.id===a.dataset.bookArtist),can=services().filter(s=>canDo(who,s.id));bk.artist=who.id;bk.time=null;bk.open=SalonData.topics(can).slice(0,1).map(g=>g.key);bk.step=1;renderWizard();goToBooking();showToast("Now choose a service with "+who.name+".");return}
   const v=e.target.closest("[data-view-product]");if(v){openProduct(v.dataset.viewProduct);return}
   const p=e.target.closest("[data-product]");if(p){const item=data.products.find(x=>x.id===p.dataset.product);if(item){setQty(item.id,(bag[item.id]||0)+1);if((bag[item.id]||0)<2)showToast(item.name+" is in your bag.")}return}
   const q=e.target.closest("[data-qty]");if(q){const id=q.dataset.qty;setQty(id,q.dataset.set!=null?+q.dataset.set:(bag[id]||0)+(+q.dataset.step));return}

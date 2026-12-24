@@ -16,7 +16,7 @@ body.nd-page{background:#EFE3D8}
 .ad-nav button{flex:none;border:0;background:none;color:#aab5b8;padding:0 14px;min-height:46px;font:700 12px "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:3px solid transparent;cursor:pointer;position:relative}
 .ad-nav button[aria-selected="true"]{color:#D8BFA9;border-color:#D8BFA9}.ad-nav i{font-style:normal;background:#D8BFA9;color:#0F0D0C;border-radius:9px;min-width:18px;height:18px;display:inline-grid;place-items:center;font-size:10px;margin-left:6px;padding:0 4px}
 .ad-main{max-width:1280px;margin:auto;padding:20px 16px 80px}
-.ad-login{max-width:420px;margin:60px auto}
+.ad-login{max-width:452px;margin:60px auto;padding:0 16px;box-sizing:border-box}
 .ad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 18px}
 .ad-kpi{background:#fff;border:1px solid var(--nd-line);border-radius:18px;padding:16px}.ad-kpi b{display:block;font-size:28px;letter-spacing:-.04em;line-height:1.1}.ad-kpi span{font-size:12px;color:var(--nd-muted);text-transform:uppercase;letter-spacing:.08em}
 .ad-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 14px}.ad-bar label{display:grid;gap:4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
@@ -40,6 +40,8 @@ body.nd-page{background:#EFE3D8}
 .ad-chk{display:flex;gap:8px;flex-wrap:wrap}.ad-chk label{display:flex;gap:6px;align-items:center;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500}
 .blrow{display:grid;grid-template-columns:minmax(0,1fr) 118px 100px 36px;gap:10px;align-items:end;padding:12px 0;border-top:1px solid #D3C0AF}.blrow>div{display:grid;gap:6px}.blrow select{min-height:40px!important;font-size:14px!important}.blx{height:48px;border:0;background:none;font-size:22px;cursor:pointer;color:#5E5046}
 .blsec{border:1px solid #D3C0AF;background:#F8F1EA;padding:14px;min-width:0}.blsec h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px}.blsec h3 span{font-size:13px;font-weight:600;color:#1f7a45}
+.svcfind{width:100%;min-height:46px;padding:0 14px;border:1px solid #D3C0AF;background:#fff;color:#241C17;font:500 15px "DM Sans",sans-serif;margin-bottom:8px}.svcpick{border-top:1px solid #E3D6C9;width:100%}.svcpick>summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font:600 15px "DM Sans",sans-serif;text-transform:none;letter-spacing:0}.svcpick>summary:after{content:"+";margin-left:auto;font-size:20px;padding:0 6px}.svcpick[open]>summary:after{content:"–"}.svcpick>div{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px}.svcpick [hidden],.svcpick[hidden]{display:none!important}.blpick .svcpick>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.nd-list+.ad-kpis{margin-top:18px}
 .blpick{margin-bottom:6px}
 .blfoot{position:sticky;bottom:0;z-index:2;background:#F3EAE1;border-top:1px solid #D3C0AF;margin:0 -4px;padding:12px 4px}.blfoot>div{display:flex;justify-content:space-between;align-items:center;gap:14px}.blfoot b{font-size:20px}.blfoot .nd-btn{min-width:150px;min-height:50px}.blfoot .nd-err{margin:0 0 6px}.blfoot .nd-err:empty{display:none}
 button.ad-kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}button.ad-kpi:hover{border-color:#14110F}button.ad-kpi:focus-visible{outline:2px solid #A36200;outline-offset:2px}
@@ -63,7 +65,7 @@ button.ad-kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}button.a
 .bkst{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px;margin:0 0 14px}.bkst b{display:block;font-size:24px;line-height:1.2}.bkst span{font-size:13px;color:#5E5046}#exps{margin-top:18px}
 .nd-consent{display:none!important}
 @media(max-width:700px){.ad-top{position:static}.ad-nav{top:0}}
-@media(max-width:560px){.blrow{grid-template-columns:118px minmax(0,1fr) 36px}.blrow>div:first-child{grid-column:1/-1}.blpick>div{grid-template-columns:1fr 1fr}.blsec{padding:12px}.blpays{gap:8px}}
+@media(max-width:560px){.blrow{grid-template-columns:118px minmax(0,1fr) 36px}.blrow>div:first-child{grid-column:1/-1}.blpick>div,.blpick .svcpick>div{grid-template-columns:1fr 1fr}.blsec{padding:12px}.blpays{gap:8px}}
 @media(max-width:700px){.ad-util>div{grid-template-columns:100px 1fr 44px}}
 </style></head>
 <body class="nd-page">

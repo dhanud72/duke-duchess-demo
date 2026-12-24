@@ -19,9 +19,9 @@ $("wa").href="https://wa.me/"+data.settings.whatsapp[br]+"?text="+encodeURICompo
 
 // Services with this branch's prices
 const here=x=>x.active!==false&&(!x.branches||!x.branches.length||x.branches.includes(br));
-const cat={Hair:"Hair",Skin:"Skin",Nails:"Nails",More:"Bridal & makeup"};
-const cats=["Hair","Skin","Nails","More"].filter(c=>data.services.some(s=>here(s)&&s.category===c));
-$("services").innerHTML=cats.map(c=>'<h3>'+cat[c]+'</h3>'+data.services.filter(s=>here(s)&&s.category===c).map(s=>{const p=SalonData.priceFor(s,br);return '<div class="nd-svc"><div><b>'+E(s.name)+'</b><small>'+(s.enquire?"Talk to us first":SalonData.durText(s.duration))+'</small></div><span class="p">'+(p?(s.from?"From ":"")+money(p):E(s.price||"Price on request"))+'</span><a class="nd-btn" aria-label="'+(s.enquire?"Ask about ":"Book ")+E(s.name)+'" href="index.html?branch='+key+'&svc='+E(s.id)+'#booking">'+(s.enquire?"Ask":"Book")+'</a></div>'}).join("")).join("");
+const pr=s=>SalonData.priceFor(s,br);
+$("services").innerHTML=SalonData.topics(data.services.filter(here)).map(g=>{const low=Math.min(...g.list.map(s=>pr(s)||1e9));
+  return '<details class="menugroup"><summary><b>'+E(g.group)+'</b><span>'+(low<1e9?(g.list.length>1?"From ":"")+money(low):"")+'</span></summary>'+g.parts.map(t=>(t.head?'<h4>'+t.head+'</h4>':'')+t.list.map(s=>{const p=pr(s);return '<div class="nd-svc"><div><b>'+E(SalonData.shortName(s))+'</b><small>'+(s.enquire?"Talk to us first":SalonData.durText(s.duration))+'</small></div><span class="p">'+(p?(s.from?"From ":"")+money(p):E(s.price||"Price on request"))+'</span><a class="nd-btn" aria-label="'+(s.enquire?"Ask about ":"Book ")+E(s.name)+'" href="index.html?branch='+key+'&svc='+E(s.id)+'#booking">'+(s.enquire?"Ask":"Book")+'</a></div>'}).join("")).join("")+'</details>'}).join("");
 
 // Team
 const team=data.artists.filter(a=>here(a)&&!SalonData.isSample(a));$("teamSec").hidden=!team.length;

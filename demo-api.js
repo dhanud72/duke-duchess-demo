@@ -38,6 +38,8 @@ let S=load(),vers=0;
 function norm(s){s.content=s.content||{faq:null,photos:{}};s.content.photos=s.content.photos||{};s.catalog=s.catalog||{};s.catalog.artists=s.catalog.artists||{};
   if(!s.influencers){s.influencers=[{id:"IN-SAMPLE",name:"Sample Influencer",handle:"@sample",platform:"Instagram",phone:"",commission:5,active:true,demo:true}];if(!s.coupons.some(c=>c.code==="SAMPLE10"))s.coupons.push({code:"SAMPLE10",type:"percent",value:10,min:0,scope:"both",until:"",max:0,uses:0,active:true,oncePer:true,influencerId:"IN-SAMPLE",note:"Sample influencer code"})}
   if(!s.mig){s.mig=1;const f=seed();s.plans=s.plans.map(p=>/^Save about|Save about \d+%\.$/.test(p.perks||"")&&f.plans.find(x=>x.id===p.id)||p);s.banners=s.banners.map(b=>/WELCOME10\.$|Save about 15%\.$|sent in seconds\.$/.test(b.text||"")&&f.banners.find(x=>x.id===b.id)||b);if(s.settings.pointsPerHundred===10)s.settings.pointsPerHundred=5}
+  // The real menu cards replaced the example prices: old example edits and example pass prices must not cover them.
+  if(!(s.mig>=2)){s.mig=2;const f=seed(),old={hair5:2199,glow4:4399,nails4:2199};s.plans=s.plans.map(p=>old[p.id]===p.price&&f.plans.find(x=>x.id===p.id)||p);s.catalog.services={}}
   s.codeVisits=s.codeVisits||[];s.bills=s.bills||[];s.billSeq=s.billSeq||{};s.expenses=s.expenses||[];s.custInfo=s.custInfo||{};
   s.settings=Object.assign({gstOn:false,gstin:"",gstService:5,gstProduct:18,gstIncl:true,lateCancelMin:15,seats:{Hair:3,Skin:2,Nails:2,More:1},billNote:"Thank you. See you again!"},s.settings);return s}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.ver===VER)return norm(v)}catch(e){}const s=norm(seed());try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
@@ -45,10 +47,10 @@ function save(){vers++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
 function seed(){
   const t=localDate();
   const mk=(d,time,svc,name,art,br,price,phone)=>({id:"BK-"+(1000+Math.floor(Math.random()*8999)),userId:null,name,phone:phone||"90000"+(10000+Math.floor(Math.random()*89999)),email:"",branch:br||"RR Nagar",serviceId:svc,artistId:art,date:addDays(t,d),time,dur:60,price,discount:0,gift:0,points:0,total:price,coupon:"",membershipId:"",pay:"salon",paid:false,status:"booked",created:new Date().toISOString(),source:"demo-seed",demo:true});
-  const svcDur={haircut:60,facial:60,manicure:45,hairspa:60};
-  const bookings=[mk(1,660,"haircut","Demo guest A","sample-hair","RR Nagar",499),mk(1,720,"haircut","Demo guest B","sample-hair","RR Nagar",499),mk(1,960,"hairspa","Demo guest C","sample-hair","RR Nagar",799),
-    mk(1,600,"facial","Demo guest D","sample-skin","RR Nagar",1299),mk(2,840,"facial","Demo guest E","sample-skin","RR Nagar",1299),mk(2,600,"manicure","Demo guest F","sample-nails","Nagarabhavi",599),mk(0,1020,"haircut","Demo guest G","sample-hair","Nagarabhavi",499),
-    mk(-1,660,"haircut","Demo guest H","sample-hair","RR Nagar",499),mk(-2,780,"facial","Demo guest I","sample-skin","RR Nagar",1299),mk(-3,900,"manicure","Demo guest J","sample-nails","Nagarabhavi",599)];
+  const svcDur={haircut:45,facial:60,manicure:45,hairspa:45};
+  const bookings=[mk(1,660,"haircut","Demo guest A","sample-hair","RR Nagar",349),mk(1,720,"haircut","Demo guest B","sample-hair","RR Nagar",349),mk(1,960,"hairspa","Demo guest C","sample-hair","RR Nagar",999),
+    mk(1,600,"facial","Demo guest D","sample-skin","RR Nagar",2199),mk(2,840,"facial","Demo guest E","sample-skin","RR Nagar",2199),mk(2,600,"manicure","Demo guest F","sample-nails","Nagarabhavi",1199),mk(0,1020,"haircut","Demo guest G","sample-hair","Nagarabhavi",499),
+    mk(-1,660,"haircut","Demo guest H","sample-hair","RR Nagar",349),mk(-2,780,"facial","Demo guest I","sample-skin","RR Nagar",2199),mk(-3,900,"manicure","Demo guest J","sample-nails","Nagarabhavi",1199)];
   bookings.forEach(b=>{b.dur=svcDur[b.serviceId]||60;if(b.date<t){b.status="completed";b.paid=true;b.created=addDays(b.date,-1)+"T10:00:00"}});
   // The past sample visits came through the sample influencer, so that report has something to show.
   bookings.filter(b=>b.date<t).forEach(b=>{b.coupon="SAMPLE10";b.influencerId="IN-SAMPLE";b.discount=Math.round(b.price*.1);b.total=b.price-b.discount});
@@ -64,16 +66,16 @@ function seed(){
       {code:"GLOW15",type:"percent",value:15,min:0,scope:"booking",until:addDays(t,60),max:100,uses:0,active:true,note:"15% off any booking"}],
     giftcards:[{code:"GC-DEMO-0500",initial:500,balance:500,buyer:"Demo",recipient:"",message:"Demo gift card — try it at checkout",created:t,demo:true}],
     plans:[
-      {id:"hair5",name:"Haircut pass",category:"Hair",serviceIds:["haircut"],sessions:5,price:2199,validDays:180,perks:""},
-      {id:"glow4",name:"Facial pass",category:"Skin",serviceIds:["facial"],sessions:4,price:4399,validDays:180,perks:""},
-      {id:"nails4",name:"Manicure and pedicure pass",category:"Nails",serviceIds:["manicure","pedicure"],sessions:4,price:2199,validDays:180,perks:""}],
+      {id:"hair5",name:"Haircut pass",category:"Hair",serviceIds:["haircut"],sessions:5,price:1599,validDays:180,perks:"",sample:true},
+      {id:"glow4",name:"Facial pass",category:"Skin",serviceIds:["facial"],sessions:4,price:7999,validDays:180,perks:"",sample:true},
+      {id:"nails4",name:"Manicure and pedicure pass",category:"Nails",serviceIds:["manicure","pedicure"],sessions:4,price:2999,validDays:180,perks:"",sample:true}],
     owned:[],
     banners:[
       {id:"BN-1",title:"Welcome offer",text:"10% off your first visit.",image:"assets/p-nb-g1.webp",cta:"Use this offer",code:"WELCOME10",link:"#booking",from:"",until:"",order:1,active:true,branches:[]},
       {id:"BN-2",title:"Facial pass",text:"4 facials for one lower price.",image:"assets/p-rr-skin.webp",cta:"See passes",link:"#plans",from:"",until:"",order:2,active:false,branches:[]},
       {id:"BN-3",title:"Gift cards",text:"Give someone a salon visit.",image:"assets/p-nb-g5.webp",cta:"Gift a card",link:"#plans",from:"",until:"",order:3,active:false,branches:[]}],
     staff:{},catalog:{services:{},products:{},addedServices:[],addedProducts:[]},
-    mig:1,settings:{cancelHours:4,pointsPerHundred:5,pointValue:1,maxPointsPct:20,referralBonus:100,pointsMin:50}};
+    mig:2,settings:{cancelHours:4,pointsPerHundred:5,pointValue:1,maxPointsPct:20,referralBonus:100,pointsMin:50}};
 }
 
 // ── Catalogue overlay (admin edits on top of the sheet / built-in content) ────
@@ -263,7 +265,7 @@ const API={
   hasSampleSales:()=>S.bills.some(b=>b.demo),
   clearSampleSales(){S.bills=S.bills.filter(b=>!b.demo);S.expenses=S.expenses.filter(e=>!e.demo);save()},
   // 60 days of invented bills up to yesterday, so the charts can be shown before the salon has real ones. Numbers start with 0: nobody can be messaged.
-  addSampleSales(){if(API.hasSampleSales())return;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)],t=today(),c=base(),names=["Asha","Meera","Ravi","Kiran","Divya","Suma","Arjun","Neha","Pooja","Vikram","Lakshmi","Anil"];let no=0;
+  addSampleSales(){if(API.hasSampleSales())return;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)],t=today(),c=base(),names=["Divya","Meera","Ravi","Kiran","Divya","Suma","Arjun","Neha","Pooja","Vikram","Lakshmi","Anil"];let no=0;
     const svcs=c.services.filter(s=>s.active!==false),prds=c.products.filter(p=>p.active!==false);
     for(let i=60;i>=1;i--){const day=addDays(t,-i),dow=new Date(day+"T12:00:00").getDay(),n=Math.round([7,2,2,3,3,5,8][dow]*(i<=30?1.15:1)*(.7+rnd()*.6));
       for(let j=0;j<n;j++){const br=rnd()<.6?BRANCHES[0]:BRANCHES[1],who=1+Math.floor(rnd()*rnd()*70),lines=[],add=l=>lines.push(Object.assign({id:"",qty:1,src:true,staffId:""},l,{net:l.price}));
@@ -472,7 +474,7 @@ const API={
     if(email)notify("email",email,"Gift card "+code+" · "+rupee(amount)+". "+(message||""),{ref:code});save();return {ok:true,card:g}},
   // —— memberships
   plans:()=>S.plans.slice(),
-  savePlan(p){const i=S.plans.findIndex(x=>x.id===p.id);if(i>=0){if(p.category&&p.category!==S.plans[i].category)delete S.plans[i].serviceIds;Object.assign(S.plans[i],p)}else S.plans.push(Object.assign({id:"plan-"+uid("x").toLowerCase(),validDays:180},p));save()},
+  savePlan(p){const i=S.plans.findIndex(x=>x.id===p.id);if(i>=0){if(p.category&&p.category!==S.plans[i].category)delete S.plans[i].serviceIds;Object.assign(S.plans[i],p,{sample:false})}else S.plans.push(Object.assign({id:"plan-"+uid("x").toLowerCase(),validDays:180},p));save()},
   deletePlan(id){S.plans=S.plans.filter(x=>x.id!==id);save()},
   buyPlan(planId,who){const p=S.plans.find(x=>x.id===planId);if(!p)return {ok:false,msg:"Plan not found."};const m={id:uid("MB"),planId,userId:who.userId||null,phone:clean(who.phone),name:who.name,remaining:p.sessions,expires:addDays(today(),p.validDays),bought:today(),price:p.price};S.owned.push(m);
     notify("whatsapp","+91"+clean(who.phone),"Welcome to "+p.name+": "+p.sessions+" sessions, valid till "+fmtDate(m.expires)+". Pick “Use my pass” when you book.",{ref:m.id});save();return {ok:true,membership:m}},

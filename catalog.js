@@ -9,28 +9,172 @@ const TABS={services:"Services",artists:"Team",products:"Products",offers:"Offer
 const BRANCH_IDS=["RR Nagar","Nagarabhavi"];
 const DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
 const everyDay=(open,close)=>DAYS.map(()=>({open,close}));
+// The salon's printed menu cards (December 2026). Prices: R R Nagar, then Nagarabhavi.
+// The card has no minutes; those are our estimate until the salon confirms them.
+// One line: id, name, kind of work (decides which chairs are used), minutes, two prices, short help text, and
+// "from" = depends on hair length, "foil"/"finger" = price for one.
+const MENU=[
+  ["men","Haircut & beard",[
+    ["haircut","Basic haircut (men)","Hair",45,349,499,""],
+    ["m-adv-cut","Advanced haircut (men)","Hair",60,449,599,""],
+    ["beard","Shaving or beard trim","Hair",30,99,149,""],
+    ["m-wash","Hair wash","Hair",15,149,199,""]
+  ]],
+  ["men","Hair colour",[
+    ["m-global","Full hair colour (men)","Hair",90,1499,1999,"All your hair in one colour"],
+    ["m-adv-colour","Advanced hair colour (men)","Hair",120,3999,2999,""],
+    ["m-foil","Highlights, one foil","Hair",30,249,299,"Price for one foil. We count the foils with you.","foil"]
+  ]],
+  ["men","Hair spa & head massage",[
+    ["hairspa","Basic hair spa (men)","Hair",45,999,999,""],
+    ["m-adv-spa","Advanced hair spa (men)","Hair",60,1999,2499,""],
+    ["m-oil","Head oil massage","Hair",30,449,599,"With any oil you like"]
+  ]],
+  ["men","Hair treatments",[
+    ["m-botox","Hair botox (men)","Hair",120,3999,3999,""],
+    ["m-nano","Nanoplastia (men)","Hair",150,3999,3999,"Price depends on hair length","from"],
+    ["m-hairfall","Anti-hairfall treatment","Hair",60,1999,1999,""],
+    ["m-dandruff","Anti-dandruff treatment","Hair",60,1999,1999,""],
+    ["m-bond","Bond repair treatment","Hair",60,2999,2999,"Repairs damaged hair"],
+    ["m-perm","Hair perming","Hair",120,3999,3999,"Makes hair wavy or curly"]
+  ]],
+  ["women","Haircut",[
+    ["w-cut","Basic haircut (women)","Hair",45,499,799,""],
+    ["w-adv-cut","Advanced haircut (women)","Hair",60,999,1199,""],
+    ["w-bangs","Bangs cut","Hair",30,399,499,""]
+  ]],
+  ["women","Threading",[
+    ["t-brow","Eyebrow threading","Skin",15,69,69,""],
+    ["t-upper","Upper lip threading","Skin",15,49,49,""],
+    ["t-lower","Lower lip threading","Skin",15,49,49,""],
+    ["t-chin","Chin threading","Skin",15,59,59,""],
+    ["t-forehead","Forehead threading","Skin",15,59,59,""],
+    ["t-face","Full face threading","Skin",30,499,499,""]
+  ]],
+  ["women","Waxing",[
+    ["x-arms","Full arms waxing","Skin",30,649,799,""],
+    ["x-halfarms","Half arms waxing","Skin",30,349,499,""],
+    ["x-under","Underarms waxing","Skin",15,199,249,""],
+    ["x-legs","Full legs waxing","Skin",45,949,1099,""],
+    ["x-halflegs","Half legs waxing","Skin",30,549,699,""],
+    ["x-back","Back waxing","Skin",30,499,499,""],
+    ["x-front","Front waxing","Skin",30,499,499,""],
+    ["x-body","Full body waxing","Skin",120,3199,3999,""],
+    ["x-v","V waxing","Skin",45,2499,2499,""],
+    ["x-upper","Upper lip waxing","Skin",15,69,69,""],
+    ["x-lower","Lower lip waxing","Skin",15,69,69,""],
+    ["x-chin","Chin waxing","Skin",15,89,89,""],
+    ["x-forehead","Forehead waxing","Skin",15,89,89,""],
+    ["x-side","Side locks waxing","Skin",15,149,149,""],
+    ["x-face","Full face waxing","Skin",30,699,699,""]
+  ]],
+  ["women","Clean-up & facial",[
+    ["c-kanpeki","Kanpeki clean-up","Skin",45,1299,1499,""],
+    ["c-jeannot","Jeannot clean-up","Skin",45,1999,2499,""],
+    ["facial","Kanpeki Pro Merge facial","Skin",60,2199,2999,"Scrub and face massage for dull, tired skin"],
+    ["f-matte","Kanpeki Pro Matte facial","Skin",60,2199,2999,"Calming massage and clay mask for oily or acne-prone skin"],
+    ["f-hydra","Kanpeki Pro Hydra facial","Skin",60,2199,2999,"Adds moisture to dry skin"]
+  ]],
+  ["women","Jeannot advanced facials",[
+    ["j-city","City Shield facial","Skin",75,3799,4999,"Anti-pollution detox"],
+    ["j-city-a","City Shield facial with algae mask","Skin",90,4299,5999,""],
+    ["j-white","Brilliant White facial","Skin",75,3799,4999,"Instant whitening detox"],
+    ["j-white-a","Brilliant White facial with algae mask","Skin",90,4299,5999,""],
+    ["j-hydra","Hydra Boost facial","Skin",75,3799,4999,"Hydrating and soothing"],
+    ["j-hydra-a","Hydra Boost facial with algae mask","Skin",90,4299,5999,""],
+    ["j-glow","Instant Glow facial","Skin",75,3799,4999,"Vitamin C brightening"],
+    ["j-glow-a","Instant Glow facial with algae mask","Skin",90,4299,5999,""],
+    ["j-youth","Infinite Youth facial","Skin",75,3799,4999,"Pro-collagen firming"],
+    ["j-youth-a","Infinite Youth facial with algae mask","Skin",90,4299,5999,""],
+    ["j-shine","Shine Control facial","Skin",75,3799,4999,"Balancing and purifying"],
+    ["j-shine-a","Shine Control facial with algae mask","Skin",90,4299,5999,""]
+  ]],
+  ["women","Manicure",[
+    ["manicure","Basic manicure (Cafe)","Nails",45,799,1199,""],
+    ["n-man-p","Premium manicure (AVL)","Nails",60,999,1699,""],
+    ["n-man-l","Luxury manicure (Footlogix)","Nails",60,1499,2499,""],
+    ["n-man-cut","Hands: cut and file","Nails",15,149,149,"With nail polish"]
+  ]],
+  ["women","Pedicure",[
+    ["pedicure","Basic pedicure (Cafe)","Nails",45,999,1199,""],
+    ["n-ped-p","Premium pedicure (AVL)","Nails",60,1599,1699,""],
+    ["n-ped-l","Luxury pedicure (Footlogix)","Nails",60,1999,2499,""],
+    ["n-ped-cut","Feet: cut and file","Nails",15,149,149,"With nail polish"]
+  ]],
+  ["women","Nail extensions & art",[
+    ["n-acrylic","Acrylic extension","Nails",120,2499,2499,""],
+    ["n-gel","Gel extension","Nails",120,2499,2499,""],
+    ["n-soft","Soft gel extension","Nails",90,1999,1999,""],
+    ["n-temp","Temporary extension","Nails",60,1499,1499,""],
+    ["n-refill","Extension refill","Nails",90,1699,1699,""],
+    ["n-polish","Gel polish","Nails",45,799,799,""],
+    ["n-ombre","Ombre nails","Nails",60,999,999,""],
+    ["n-french","French nails","Nails",60,999,999,""],
+    ["n-chrome","Chrome nails","Nails",60,999,999,""],
+    ["n-cateye","Cat eye nails","Nails",60,1199,1199,""],
+    ["n-art","Nail art, one finger","Nails",15,99,99,"Price for one finger","finger"],
+    ["n-off-ext","Extension removal","Nails",45,699,699,""],
+    ["n-off-gel","Gel polish removal","Nails",30,399,399,""]
+  ]],
+  ["women","Hair colour",[
+    ["w-root","Root touch-up","Hair",75,1299,1999,""],
+    ["colour","Full hair colour (women)","Hair",120,4999,4999,"All your hair in one colour"],
+    ["w-high","Highlights (women)","Hair",150,4499,4999,""],
+    ["w-balayage","Balayage","Hair",180,5999,5999,"Soft, hand-painted colour"],
+    ["w-adv-colour","Advanced hair colour (women)","Hair",180,7999,8999,""]
+  ]],
+  ["women","Hair spa",[
+    ["w-spa","Basic hair spa (women)","Hair",60,1499,1499,""],
+    ["w-spa-hydra","Hydrating hair spa","Hair",60,2499,2999,""],
+    ["w-spa-colour","Colour protection hair spa","Hair",60,2599,2999,""],
+    ["w-spa-repair","Repair hair spa","Hair",60,2499,2999,"Repairs and freshens tired hair"],
+    ["w-spa-nourish","Nourishing hair spa","Hair",60,1999,2499,""]
+  ]],
+  ["women","Hair styling",[
+    ["s-blast","Wash and blast dry","Hair",30,349,499,""],
+    ["s-blow","Straight blow dry","Hair",45,449,599,""],
+    ["s-in","Inward setting","Hair",45,499,699,"Ends curved in"],
+    ["s-out","Outward setting","Hair",45,499,699,"Ends curved out"],
+    ["s-iron","Sleek look (ironing)","Hair",45,699,799,""],
+    ["s-tong","Tong curls","Hair",60,699,799,""]
+  ]],
+  ["women","Hair & scalp treatments",[
+    ["w-bond","Bond treatment","Hair",60,2799,3499,"Repairs damaged hair"],
+    ["w-dandruff","Dandruff control","Hair",60,2199,2499,"5 + 1 sittings"],
+    ["w-hairfall","Hair fall control","Hair",60,2499,2499,"5 + 1 sittings"],
+    ["w-botox","Hair botox (women)","Hair",150,6999,7999,""],
+    ["w-nano","Nanoplastia (women)","Hair",180,6999,7999,""]
+  ]],
+  ["women","De-tan",[
+    ["d-face","Face and neck de-tan","Skin",30,599,599,""],
+    ["d-hand","Hands de-tan","Skin",30,599,599,""],
+    ["d-leg","Legs de-tan","Skin",30,699,699,""],
+    ["d-back","Back de-tan","Skin",30,599,599,""],
+    ["d-front","Front de-tan","Skin",30,599,599,""]
+  ]],
+  ["women","Massage",[
+    ["g-head","Head massage","Hair",30,449,799,""],
+    ["g-foot","Foot massage","Nails",30,499,799,""]
+  ]]
+];
+const NOTE={from:"The price can be higher for long hair. We tell you before we start.",foil:"The price is for one foil. We count the foils with you before we start.",finger:"The nail art price is for one finger."};
+const menuServices=()=>MENU.flatMap(([who,group,list])=>list.map(([id,name,category,duration,rr,nb,description,flag])=>({id,name,who,group,category,duration,amount:rr,price:"₹"+rr.toLocaleString("en-IN"),prices:{"RR Nagar":rr,"Nagarabhavi":nb},description,from:!!flag,fromNote:NOTE[flag]||""})));
 const defaults={
   // from:true shows "From ₹…" (the final price depends on hair length or the look).
   // enquire:true means people talk to the salon first; it can't be booked online.
-  services:[
-    {id:"haircut",name:"Haircut & styling",category:"Hair",duration:60,price:"₹499",amount:499,description:"Cut and styling, for men and women"},
-    {id:"beard",name:"Beard grooming",category:"Hair",duration:30,price:"₹199",amount:199,description:"Trim and shape"},
-    {id:"kids",name:"Kids haircut",category:"Hair",duration:30,price:"₹299",amount:299,description:"For boys and girls"},
-    {id:"hairspa",name:"Hair spa",category:"Hair",duration:60,price:"₹799",amount:799,description:"Head massage and a treatment for dry or rough hair"},
-    {id:"colour",name:"Hair colouring & highlights",category:"Hair",duration:120,price:"₹2,499",amount:2499,from:true,description:"New colour, streaks or grey cover"},
-    {id:"keratin",name:"Keratin treatment",category:"Hair",duration:120,price:"₹3,999",amount:3999,from:true,prices:{"Nagarabhavi":3699},description:"Makes frizzy hair smoother and easier to manage"},
-    {id:"facial",name:"Facial care",category:"Skin",duration:60,price:"₹1,299",amount:1299,prices:{"Nagarabhavi":1199},description:"Cleaning, massage and a mask for your face"},
-    {id:"skincare",name:"Skin consultation",category:"Skin",duration:30,price:"₹299",amount:299,description:"Talk about your skin before you choose a treatment"},
-    {id:"manicure",name:"Manicure",category:"Nails",duration:45,price:"₹599",amount:599,description:"Nail shaping and care for your hands"},
-    {id:"pedicure",name:"Pedicure",category:"Nails",duration:45,price:"₹699",amount:699,description:"Nail shaping and care for your feet"},
-    {id:"makeup",name:"Makeup",category:"More",duration:60,price:"₹1,999",amount:1999,description:"For parties, functions and photos"},
-    {id:"makeover",name:"Complete makeover",category:"More",duration:180,price:"₹4,999",amount:4999,from:true,enquire:true,description:"Tell us the look you want and we plan it with you"},
-    {id:"bridal",name:"Bridal grooming",category:"More",duration:120,price:"₹14,999",amount:14999,from:true,enquire:true,description:"Tell us your wedding date and we plan it with you"}
-  ],
+  services:menuServices().concat([
+    // Not on the printed cards, so customers don't see them. The owner can switch them on in Admin > Services.
+    {id:"kids",name:"Kids haircut",category:"Hair",duration:30,price:"₹299",amount:299,description:"For boys and girls",active:false},
+    {id:"keratin",name:"Keratin treatment",category:"Hair",duration:120,price:"₹3,999",amount:3999,from:true,description:"Makes frizzy hair smoother and easier to manage",active:false},
+    {id:"skincare",name:"Skin consultation",category:"Skin",duration:30,price:"₹299",amount:299,description:"Talk about your skin before you choose a treatment",active:false},
+    {id:"makeup",name:"Makeup",category:"More",duration:60,price:"₹1,999",amount:1999,description:"For parties, functions and photos",active:false},
+    {id:"makeover",name:"Complete makeover",category:"More",duration:180,price:"₹4,999",amount:4999,from:true,enquire:true,description:"Tell us the look you want and we plan it with you",active:false},
+    {id:"bridal",name:"Bridal grooming",category:"More",duration:120,price:"₹14,999",amount:14999,from:true,enquire:true,description:"Tell us your wedding date and we plan it with you",active:false}
+  ]),
   artists:[
-    {id:"sample-hair",name:"Sample Hair Artist",role:"Hair specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-hair.webp",branches:["RR Nagar","Nagarabhavi"],capabilities:["haircut","colour","keratin","beard","kids","hairspa"]},
-    {id:"sample-skin",name:"Sample Skin Artist",role:"Skin specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-skin.webp",branches:["RR Nagar"],capabilities:["facial","skincare"]},
-    {id:"sample-nails",name:"Sample Nail Artist",role:"Nail specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-nails.webp",branches:["Nagarabhavi"],capabilities:["manicure","pedicure"]}
+    {id:"sample-hair",name:"Sample Hair Artist",role:"Hair specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-hair.webp",branches:["RR Nagar","Nagarabhavi"],capabilities:menuServices().filter(s=>s.category==="Hair").map(s=>s.id)},
+    {id:"sample-skin",name:"Sample Skin Artist",role:"Skin specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-skin.webp",branches:["RR Nagar"],capabilities:menuServices().filter(s=>s.category==="Skin").map(s=>s.id)},
+    {id:"sample-nails",name:"Sample Nail Artist",role:"Nail specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-nails.webp",branches:["Nagarabhavi"],capabilities:menuServices().filter(s=>s.category==="Nails").map(s=>s.id)}
   ],
   products:[
     {id:"sample-shampoo",name:"Everyday Shampoo",category:"Hair care",amount:449,price:"₹449",stock:24,description:"Shampoo for everyday washing.",photo:"assets/product-shampoo.webp"},
@@ -170,5 +314,14 @@ function isSample(x){return !!x&&/^sample-/.test(x.id||"")&&defaults.artists.con
 function durText(m){return m<60?m+" min":Math.floor(m/60)+(m<120?" hour":" hours")+(m%60?" "+m%60+" min":"")}
 // An Indian mobile number as 10 digits, or "" when it can't be one (0000000000, 1234567890…).
 function mobile(v){let d=String(v||"").replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d[0]==="0")d=d.slice(1);return /^[6-9]\d{9}$/.test(d)&&!/^(\d)\1{9}$/.test(d)?d:""}
-window.SalonData={isSample,durText,mobile,priceFor,load,refresh,idFrom,dayInfo,clock,escapeHTML,localDate,money,sheetUrl:SHEET_URL,tabs:TABS,defaults:copy(defaults)};
+const CAT={Hair:"Hair",Skin:"Skin",Nails:"Nails",More:"Bridal & makeup"},WHO={men:"Men",women:"Women"};
+// Services in the order and groups of the menu card: [{key,who,group,list}].
+function grouped(list){const out=[];list.forEach(s=>{const g=s.group||CAT[s.category]||"More",w=s.who||"",key=w+":"+g;let x=out.find(y=>y.key===key);if(!x)out.push(x={key,who:w,group:g,list:[]});x.list.push(s)});return out}
+// "Basic haircut (men)" is just "Basic haircut" where the page already says Men.
+// For customers: one list of topics for everyone. Men's and women's prices sit in the same topic, each under its own small heading.
+const TOPIC={"Haircut":"Haircut & beard","Hair spa":"Hair spa & head massage","Hair & scalp treatments":"Hair treatments"},TOPIC_ORDER=["Haircut & beard","Hair colour","Hair spa & head massage","Hair treatments","Hair styling"];
+function topics(list){const out=[];grouped(list).forEach(g=>{const name=TOPIC[g.group]||g.group;let x=out.find(y=>y.key===name);if(!x)out.push(x={key:name,group:name,list:[],parts:[]});x.list.push(...g.list);x.parts.push({who:g.who,list:g.list})});
+  out.forEach(x=>x.parts.forEach(p=>{p.head=x.parts.length>1&&p.who?WHO[p.who]:""}));const at=x=>{const i=TOPIC_ORDER.indexOf(x.key);return i<0?99:i};return out.sort((a,b)=>at(a)-at(b))}
+const shortName=s=>s.who?s.name.replace(/ \((men|women)\)$/,""):s.name;
+window.SalonData={grouped,topics,shortName,WHO,isSample,durText,mobile,priceFor,load,refresh,idFrom,dayInfo,clock,escapeHTML,localDate,money,sheetUrl:SHEET_URL,tabs:TABS,defaults:copy(defaults)};
 })();
