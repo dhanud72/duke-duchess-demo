@@ -170,3 +170,29 @@ footer .themebar button[aria-pressed=true]{background:#fff!important;color:#1A14
   body:has(#booking) .section,#inside.reality-section,#locations,#booking{padding-top:26px!important;padding-bottom:26px!important}
   #plans .nd-grid3{margin-right:-20px!important;padding-right:20px!important}
 }
+
+/* ── Booking on each screen size ── */
+.wiztop .ws{display:none}
+@media(max-width:700px){
+  /* Phone: salon on the left, the other two languages on the right, one line */
+  .wiztop{flex-wrap:nowrap!important;justify-content:space-between;gap:8px!important;padding-bottom:6px!important;margin-bottom:8px!important}
+  .wiztop .wsal{display:none}.wiztop p{flex-wrap:nowrap!important;white-space:nowrap}.wiztop p b{font-size:15px}
+  .wiztop .wl{display:none}.wiztop .ws{display:inline}
+  .wiztop .langbar{width:auto!important;margin:0!important;gap:0}.wiztop .langbar button{padding:0 8px;border:0!important}.wiztop .langbar button:last-child,.wiztop .langbar button:nth-last-child(2):has(+[aria-pressed=true]){padding-right:0}
+  .wiztop .langbar button[aria-pressed=true]{display:none}
+  #bookingForm .wizsteps{margin-bottom:14px!important}
+  #bookingForm .wizq{margin-bottom:4px!important}#bookingForm .wizsub{margin:0 0 8px!important}
+  #booking .bookingcopy{margin-bottom:12px!important}#booking .bookingcopy>*{margin-top:2px!important}
+  #booking{padding-top:14px!important}
+  #bookingForm{padding-top:12px!important}
+}
+/* Computer, last step: your booking sits beside the name and number */
+@media(min-width:1000px){
+  #bookingForm .wizview[data-view="3"]{max-width:none}
+  #bookingForm .wizview[data-view="3"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,38%);column-gap:28px;align-items:start;grid-template-rows:auto auto 1fr}
+  #bookingForm .wizview[data-view="3"]>*{grid-column:1;min-width:0}
+  #bookingForm .wizview[data-view="3"]>.wizq{grid-column:1/-1}
+  #bookingForm .wizview[data-view="3"]>.bkcheck{grid-column:2;grid-row:2/span 2;margin-top:0}
+}
+@media(max-width:700px){.wiztop p{gap:0!important}.wiztop p .linkbtn{margin-left:8px!important}}
+@media(max-width:380px){.wiztop{gap:4px!important}.wiztop p b{font-size:14px}.wiztop .langbar button{padding:0 5px;font-size:13px!important}.wiztop p .linkbtn{margin-left:4px!important}}

@@ -112,7 +112,7 @@ function renderVisit(){const l=svcsOf(),box=$("visitBox");box.hidden=!l.length||
     l.map(s=>'<span class="visitchip">'+H(s.name)+'<button type="button" data-drop="'+H(s.id)+'" aria-label="Remove '+H(s.name)+'">×</button></span>').join("")+
     (bk.step>1&&l.length<MAX_SVCS?'<button type="button" class="visitadd" data-addmore>+ Add a service</button>':"")+'</div>'}
 function toggleService(id){if(bk.svcs.includes(id))bk.svcs=bk.svcs.filter(x=>x!==id);else if(bk.svcs.length>=MAX_SVCS){showToast("You can book up to "+MAX_SVCS+" services in one visit. For more, please call the salon.");return}else bk.svcs=bk.svcs.concat(id);renderWizard()}
-function renderWizard(){tidyBooking();$("wizBranch").textContent=branchLabel(currentBranch);$("wizSwitch").textContent="Change to "+branchLabel(currentBranch==="RR Nagar"?"Nagarabhavi":"RR Nagar");$("helpCall").href="tel:"+phoneOf().replace(/[^+0-9]/g,"");
+function renderWizard(){tidyBooking();$("wizBranch").textContent=branchLabel(currentBranch);$("wizSwitch").innerHTML='<span class="wl">Change to '+branchLabel(currentBranch==="RR Nagar"?"Nagarabhavi":"RR Nagar")+'</span><span class="ws">Change</span>';$("helpCall").href="tel:"+phoneOf().replace(/[^+0-9]/g,"");
   [...$("wizSteps").querySelectorAll("button")].forEach(b=>{const n=+b.dataset.step;b.classList.toggle("current",n===bk.step);b.classList.toggle("done",n<bk.step||(n!==bk.step&&stepValid(n)&&reachable(n)));b.disabled=!reachable(n);b.setAttribute("aria-current",n===bk.step?"step":"false")});
   document.querySelectorAll(".wizview").forEach(v=>v.hidden=+v.dataset.view!==bk.step);
   if(bk.step===1)renderStep1();if(bk.step===2){renderStep2();renderTimes()}
