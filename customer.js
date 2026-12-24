@@ -55,7 +55,10 @@ const MAX_SVCS=4;
 const bk={step:1,cat:"All",svcs:[],artist:"any",date:null,time:null};
 const svcsOf=()=>bk.svcs.map(id=>data.services.find(s=>s.id===id)).filter(Boolean);
 const visitDur=()=>svcsOf().reduce((n,s)=>n+s.duration,0);
-const durText=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"");
+const durText=m=>m<60?m+" min":Math.floor(m/60)+(m<120?" hour":" hours")+(m%60?" "+m%60+" min":"");
+// Plain words for people who don't know the salon names. The owner's own description, when there is one, wins.
+const WHAT={haircut:"A cut and finish that suits you",colour:"New colour, streaks or grey cover",keratin:"For smoother hair that is easier to manage",beard:"Beard trim and shape",kids:"Haircut for children",hairspa:"Head massage and care for dry hair",facial:"Cleans and freshens your face",skincare:"Talk to us about what your skin needs",manicure:"Care for hands and nails",pedicure:"Care for feet and nails",bridal:"Get ready for your wedding day",makeup:"For parties and functions",makeover:"A full change of look"};
+const dayWord=iso=>iso===localDate()?"Today":iso===addDays(localDate(),1)?"Tomorrow":new Date(iso+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
 const canDo=(a,id)=>(a.capabilities||[]).includes(id);
 function slotsFor(iso){if(iso<localDate()||iso>addDays(localDate(),data.settings.daysAhead))return {info:{outOfRange:true},slots:[]};const info=SalonData.dayInfo(data,currentBranch,iso);if(info.closed)return {info,slots:[]};
   const any=svcsOf().length,dur=any?visitDur():data.settings.slot,step=data.settings.slot;
@@ -65,7 +68,7 @@ function stepValid(n){if(n===1)return svcsOf().length>0;if(n===2)return !!bk.dat
 const reachable=n=>{for(let i=1;i<n;i++)if(!stepValid(i))return false;return true};
 // Drop choices that no longer fit after a branch, service or data change.
 function tidyBooking(){bk.svcs=bk.svcs.filter(id=>services().some(s=>s.id===id));
-  if(bk.artist!=="any"&&!team().some(a=>a.id===bk.artist&&bk.svcs.some(id=>canDo(a,id))))bk.artist="any";
+  if(bk.artist!=="any"&&bk.svcs.length&&!team().some(a=>a.id===bk.artist&&bk.svcs.some(id=>canDo(a,id))))bk.artist="any";
   if(bk.date&&!slotsFor(bk.date).slots.length)bk.date=null;if(bk.time!=null&&(!bk.date||!slotsFor(bk.date).slots.includes(bk.time)))bk.time=null;
   while(bk.step>1&&!reachable(bk.step))bk.step--}
 // One tap to repeat the last visit booked on this device.
@@ -74,42 +77,48 @@ function renderStep1(){const again=!bk.svcs.length&&lastVisit();$("againBox").hi
   const list=services(),cats=["All",...["Hair","Skin","Nails","More"].filter(c=>list.some(s=>s.category===c))];if(!cats.includes(bk.cat))bk.cat="All";
   $("catChips").innerHTML=cats.map(c=>'<button type="button" role="tab" data-cat="'+c+'" aria-selected="'+(c===bk.cat)+'">'+H(c==="All"?"All":CATEGORY_LABEL[c])+'</button>').join("");
   const shown=list.filter(s=>bk.cat==="All"||s.category===bk.cat);
-  $("svcGrid").innerHTML=shown.length?shown.map(s=>'<button type="button" class="svccard'+(bk.svcs.includes(s.id)?" sel":"")+'" data-svc="'+H(s.id)+'" aria-pressed="'+bk.svcs.includes(s.id)+'"><b>'+H(s.name)+'</b><span>'+H(s.duration)+' min · '+H(priceText(s))+'</span></button>').join(""):'<p class="wizhint">No services in this category at '+H(branchLabel(currentBranch))+'.</p>';
-  const pros=team().filter(a=>bk.svcs.some(id=>canDo(a,id)));$("prosBox").hidden=!bk.svcs.length;
-  $("prosRow").innerHTML='<button type="button" class="pro'+(bk.artist==="any"?" sel":"")+'" data-pro="any"><i>✦</i>Any available</button>'+pros.map(a=>'<button type="button" class="pro'+(bk.artist===a.id?" sel":"")+'" data-pro="'+H(a.id)+'"><i>'+avatar(a)+'</i>'+H(a.name.split(" ")[0])+'</button>').join("");
-  const who=bk.artist!=="any"&&team().find(a=>a.id===bk.artist),rest=who?svcsOf().filter(s=>!canDo(who,s.id)):[];
-  $("prosNote").textContent=rest.length?who.name+" doesn't do "+rest.map(s=>s.name).join(" or ")+". Someone else on the team will take that part.":""}
-function renderStep2(){const today=localDate(),days=Math.min(data.settings.daysAhead,30),closed=[];let html="";
-  // Start on the first day that has free times, so the times are there without another tap.
-  if(!bk.date)for(let i=0;i<=days;i++){const d=addDays(today,i);if(slotsFor(d).slots.length){bk.date=d;break}}
-  for(let i=0;i<=days;i++){const d=addDays(today,i),{info,slots}=slotsFor(d),dt=new Date(d+"T12:00:00"),off=!slots.length;
-    if(off&&info.closed&&info.note&&info.note!=="Weekly holiday")closed.push(prettyDate(d)+" ("+info.note+")");
-    html+='<button type="button" class="daybtn'+(d===bk.date?" sel":"")+'" data-day="'+d+'"'+(off?' disabled title="'+H(info.closed?(info.note||"Closed"):"No times left")+'"':"")+'><small>'+(i===0?"Today":i===1?"Tmrw":dt.toLocaleDateString("en-IN",{weekday:"short"}))+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString("en-IN",{month:"short"})+'</small>'+(off?'<i>'+(info.closed?"Closed":"Full")+'</i>':"")+'</button>'}
-  $("dayStrip").innerHTML=html;$("dayLabel").textContent="Choose a day at "+branchLabel(currentBranch);
-  $("dayHint").textContent=closed.length?"Closed: "+closed.slice(0,4).join(" · "):"Swipe for more days. Greyed-out days are closed or full."}
-function renderTimes(){if(!bk.date){$("timeLabel").textContent="No free times for this visit in the next few weeks. Try fewer services or another specialist, or call the salon.";$("slotGroups").innerHTML="";return}
+  const card=s=>{const on=bk.svcs.includes(s.id),d=s.description||WHAT[s.id]||"";return '<button type="button" class="svccard'+(on?" sel":"")+'" data-svc="'+H(s.id)+'" aria-pressed="'+on+'"><i aria-hidden="true">✓</i><div><b>'+H(s.name)+'</b>'+(d?'<span>'+H(d)+'</span>':'')+'</div><em>'+H(priceText(s))+'<small>'+durText(s.duration)+'</small></em></button>'};
+  const groups=[...new Set(shown.map(s=>s.category))];
+  $("svcGrid").innerHTML=shown.length?groups.map(c=>'<div class="svcgroup">'+(bk.cat==="All"?'<h4>'+H(CATEGORY_LABEL[c]||c)+'</h4>':'')+'<div>'+shown.filter(s=>s.category===c).map(card).join("")+'</div></div>').join(""):'<p class="wizhint">Nothing here at '+H(branchLabel(currentBranch))+'.</p>'}
+// The stylist is optional, so it sits closed under the times. "Anyone free" is the normal choice.
+function renderPros(){const pros=team().filter(a=>bk.svcs.some(id=>canDo(a,id))),who=bk.artist!=="any"&&team().find(a=>a.id===bk.artist);$("prosBox").hidden=!pros.length;if(who)$("prosBox").open=true;
+  $("prosSum").textContent=who?"Stylist: "+who.name:"Want a particular stylist?";
+  $("prosRow").innerHTML='<button type="button" class="pro'+(bk.artist==="any"?" sel":"")+'" data-pro="any"><i>✦</i>Anyone free</button>'+pros.map(a=>'<button type="button" class="pro'+(bk.artist===a.id?" sel":"")+'" data-pro="'+H(a.id)+'"><i>'+avatar(a)+'</i>'+H(a.name.split(" ")[0])+'</button>').join("");
+  const rest=who?svcsOf().filter(s=>!canDo(who,s.id)):[];
+  $("prosNote").textContent=rest.length?who.name+" doesn't do "+rest.map(s=>s.name).join(" or ")+". Someone else on the team will do that part.":""}
+function renderStep2(){const today=localDate(),days=Math.min(data.settings.daysAhead,30),closed=[],all=[];
+  for(let i=0;i<=days;i++){const d=addDays(today,i);all.push(Object.assign({d,i},slotsFor(d)))}
+  // Start on the first free day, and offer its first time in one tap.
+  const soon=all.find(x=>x.slots.length);if(!bk.date&&soon)bk.date=soon.d;
+  $("soonBtn").hidden=!soon;if(soon){$("soonBtn").dataset.d=soon.d;$("soonBtn").dataset.t=soon.slots[0];$("soonBtn").innerHTML='<span>Earliest free time<b>'+H(dayWord(soon.d))+', '+clock(soon.slots[0])+'</b></span><span>Take this</span>'}
+  const FIRST=7,open=bk.moreDays||(bk.date&&all.findIndex(x=>x.d===bk.date)>=FIRST),shown=open?all:all.slice(0,FIRST);
+  $("dayStrip").innerHTML=shown.map(({d,i,info,slots})=>{const dt=new Date(d+"T12:00:00"),off=!slots.length;if(off&&info.closed&&info.note&&info.note!=="Weekly holiday")closed.push(prettyDate(d)+" ("+info.note+")");
+    return '<button type="button" class="daybtn'+(d===bk.date?" sel":"")+'" data-day="'+d+'" aria-pressed="'+(d===bk.date)+'"'+(off?' disabled':"")+'><small>'+(i===0?"Today":dt.toLocaleDateString("en-IN",{weekday:"short"}))+'</small><b>'+dt.getDate()+'</b><small>'+dt.toLocaleDateString("en-IN",{month:"short"})+'</small>'+(off?'<i>'+(info.closed?"Closed":"Full")+'</i>':"")+'</button>'}).join("")+(!open&&all.length>FIRST?'<button type="button" class="daybtn more" data-moredays>More dates</button>':"");
+  $("dayLabel").textContent=soon?"Or choose a day":"";$("dayHint").textContent=closed.length?"Closed: "+closed.slice(0,4).join(" · "):"";$("dayHint").hidden=!closed.length;renderPros()}
+function renderTimes(){if(!bk.date){$("timeLabel").textContent="There is no free time long enough for this. Try fewer services or another stylist, or call us.";$("slotGroups").innerHTML="";return}
   const {info,slots}=slotsFor(bk.date),groups=[["Morning",0,720],["Afternoon",720,1020],["Evening",1020,1440]];
-  $("timeLabel").textContent="Free times on "+prettyDate(bk.date)+(info.note?" · special hours ("+info.note+")":"");
+  $("timeLabel").textContent="Now tap a time for "+(dayWord(bk.date)==="Today"||dayWord(bk.date)==="Tomorrow"?dayWord(bk.date).toLowerCase():prettyDate(bk.date))+(info.note?" · special hours ("+info.note+")":"");
   $("slotGroups").innerHTML=groups.map(([name,from,to])=>{const g=slots.filter(t=>t>=from&&t<to);return g.length?'<div class="slotgroup"><h4>'+name+'</h4><div class="slots">'+g.map(t=>'<button type="button" data-time="'+t+'"'+(t===bk.time?' class="sel"':"")+'>'+clock(t)+'</button>').join("")+'</div></div>':""}).join("")}
-function renderSummary(){const who=bk.artist!=="any"?team().find(a=>a.id===bk.artist):null,bits=[];renderVisit();
-  if(bk.date&&who)bits.push("with "+who.name);if(bk.date)bits.push(prettyDate(bk.date));if(bk.time!=null)bits.push(clock(bk.time));if(bits.length)bits.push(branchLabel(currentBranch));
-  $("bookingSummary").textContent=bits.join(" · ")}
+function renderSummary(){const who=bk.artist!=="any"?team().find(a=>a.id===bk.artist):null,l=svcsOf(),sum=l.reduce((n,s)=>n+(SalonData.priceFor(s,currentBranch)||0),0);renderVisit();
+  $("bookingSummary").textContent=bk.step===1&&l.length?l.map(s=>s.name).join(" + ")+" · "+durText(visitDur())+(sum?" · "+money(sum):""):"";
+  if(bk.step!==3||bk.time==null)return;const row=(l,v,to)=>'<div><span>'+l+'</span><p style="margin:0">'+v+'</p>'+(to?'<button type="button" class="linkbtn" data-to="'+to+'" aria-label="Change '+l.toLowerCase()+'">Change</button>':'')+'</div>';
+  $("bkCheck").innerHTML='<h4>Your booking</h4>'+row("What",l.map(s=>H(s.name)).join("<br>")+(who?'<small>with '+H(who.name)+'</small>':''),1)+row("When",'<b>'+H(dayWord(bk.date))+', '+clock(bk.time)+'</b><small>Done by about '+clock(bk.time+visitDur())+'</small>',2)+row("Where",H(branchLabel(currentBranch))+'<small>'+H(currentBranch==="RR Nagar"?data.business.rrAddress:data.business.nagarabhaviAddress)+'</small>')}
 // The chosen services, shown on every step so they can be removed or added to.
-function renderVisit(){const l=svcsOf(),box=$("visitBox");box.hidden=!l.length;if(!l.length){box.innerHTML="";return}
+function renderVisit(){const l=svcsOf(),box=$("visitBox");box.hidden=!l.length||bk.step!==2;if(box.hidden){box.innerHTML="";return}
   const priced=l.map(s=>SalonData.priceFor(s,currentBranch)||0),sum=priced.reduce((a,b)=>a+b,0),open=priced.some(p=>!p);
-  box.innerHTML='<div class="visithead"><b>Your visit</b><span>'+durText(visitDur())+(sum?' · '+money(sum):'')+(open?(sum?' + ':' · ')+'price at salon':'')+'</span></div><div class="visitchips">'+
+  box.innerHTML='<div class="visithead"><b>You chose</b><span>'+durText(visitDur())+(sum?' · '+money(sum):'')+(open?(sum?' + ':' · ')+'price at salon':'')+'</span></div><div class="visitchips">'+
     l.map(s=>'<span class="visitchip">'+H(s.name)+'<button type="button" data-drop="'+H(s.id)+'" aria-label="Remove '+H(s.name)+'">×</button></span>').join("")+
     (bk.step>1&&l.length<MAX_SVCS?'<button type="button" class="visitadd" data-addmore>+ Add a service</button>':"")+'</div>'}
 function toggleService(id){if(bk.svcs.includes(id))bk.svcs=bk.svcs.filter(x=>x!==id);else if(bk.svcs.length>=MAX_SVCS){showToast("You can book up to "+MAX_SVCS+" services in one visit. For more, please call the salon.");return}else bk.svcs=bk.svcs.concat(id);renderWizard()}
-function renderWizard(){tidyBooking();$("wizBranch").textContent=branchLabel(currentBranch);
+function renderWizard(){tidyBooking();$("wizBranch").textContent=branchLabel(currentBranch);$("wizSwitch").textContent="Change to "+branchLabel(currentBranch==="RR Nagar"?"Nagarabhavi":"RR Nagar");$("helpCall").href="tel:"+phoneOf().replace(/[^+0-9]/g,"");
   [...$("wizSteps").querySelectorAll("button")].forEach(b=>{const n=+b.dataset.step;b.classList.toggle("current",n===bk.step);b.classList.toggle("done",n<bk.step||(n!==bk.step&&stepValid(n)&&reachable(n)));b.disabled=!reachable(n);b.setAttribute("aria-current",n===bk.step?"step":"false")});
   document.querySelectorAll(".wizview").forEach(v=>v.hidden=+v.dataset.view!==bk.step);
   if(bk.step===1)renderStep1();if(bk.step===2){renderStep2();renderTimes()}
-  $("bookingForm").classList.toggle("picked",bk.step===1&&bk.svcs.length>0);$("wizNext").textContent=bk.step===1?"Choose day & time →":"Next →";
-  $("wizBack").hidden=bk.step===1;$("wizNext").hidden=bk.step===3;$("wizSubmit").hidden=bk.step!==3;$("wizNext").disabled=!stepValid(bk.step);
+  $("bookingForm").classList.toggle("picked",bk.step===1&&bk.svcs.length>0);$("wizNext").textContent=bk.step===1?"Choose a time →":"Next →";
+  $("wizBack").hidden=bk.step===1;$("wizNext").hidden=bk.step===3;$("wizSubmit").hidden=bk.step!==3;$("wizSafe").hidden=bk.step!==3;$("wizSafe").textContent="No account needed. You can change or cancel up to "+NDD_API.settings().cancelHours+" hours before.";["nameErr","phoneErr"].forEach(id=>$(id).textContent="");
   $("dayNote").hidden=true;$("formError").textContent="";renderSummary()}
 function goStep(n){if(n<1||n>3||!reachable(n))return;bk.step=n;renderWizard();
-  const top=$("bookingForm").getBoundingClientRect().top;if(top<0||top>innerHeight*.6)$("bookingForm").scrollIntoView({behavior:"smooth",block:"start"});
+  const top=$("bookingForm").getBoundingClientRect().top;if(top<0||top>(innerWidth<=700?90:innerHeight*.6))$("bookingForm").scrollIntoView({behavior:"smooth",block:"start"});
   const v=document.querySelector('.wizview[data-view="'+n+'"]');const f=v&&v.querySelector("button.sel,button:not([disabled]),input");if(f)f.focus({preventScroll:true})}
 function goToBooking(){$("booking").scrollIntoView({behavior:"smooth"});history.replaceState(null,"","#booking")}
 // ids: one service id or a list. add=true keeps what is already chosen ("Book this" on a second service).
@@ -120,14 +129,13 @@ function fillBooking(ids,artistId,add){ids=[].concat(ids).filter(id=>data.servic
   bk.svcs=had.concat(fresh);bk.cat="All";if(!had.length||artistId)bk.artist=artistId||"any";bk.time=null;renderWizard();goStep(2);goToBooking()}
 
 // ── Services, team, offers ────────────────────────────────────────────────
-function renderServiceMenu(){const list=services();$("serviceMenu").innerHTML=list.length?list.map(s=>'<article class="menuitem"><div><small>'+H(CATEGORY_LABEL[s.category]||s.category)+' · '+H(s.duration)+' min</small><h3>'+H(s.name)+'</h3><p>'+H(priceText(s))+'</p></div><button class="btn small" data-book-service="'+H(s.id)+'">Book this ↗</button></article>').join(""):'<p>No services are listed for this branch yet.</p>'}
-function renderArtists(){const list=$("artistCards"),members=team();list.innerHTML=members.length?members.map(a=>{const compatible=services().filter(s=>canDo(a,s.id));const pic=a.photo?'<img loading="lazy" src="'+H(a.photo)+'" alt="Photo of '+H(a.name)+'">':'<div class="artistavatar">'+H(a.name.charAt(0))+'</div>';return '<article class="artistcard"><div class="artistphoto">'+pic+'</div><div class="artistbody"><small>'+H(a.role)+(a.id.startsWith("sample-")?" · sample profile":"")+'</small><h3>'+H(a.name)+'</h3>'+(a.experience?'<p>'+H(a.experience)+'</p>':"")+(a.bio?'<p>'+H(a.bio)+'</p>':"")+'<div class="artskills">'+compatible.map(s=>'<span>'+H(s.name)+'</span>').join("")+'</div><select aria-label="Choose service with '+H(a.name)+'" data-artist-service="'+H(a.id)+'"><option value="">Choose a service</option>'+compatible.map(s=>'<option value="'+H(s.id)+'">'+H(s.name)+'</option>').join("")+'</select><button class="btn small" data-book-artist="'+H(a.id)+'">Book with '+H(a.name.split(" ")[0])+' ↗</button></div></article>'}).join(""):'<p>No team profiles are listed for this branch yet.</p>'}
+function renderArtists(){const list=$("artistCards"),members=team();list.innerHTML=members.length?members.map(a=>{const pic=a.photo?'<img loading="lazy" src="'+H(a.photo)+'" alt="Photo of '+H(a.name)+'">':'<div class="artistavatar">'+H(a.name.charAt(0))+'</div>';return '<article class="artistcard"><div class="artistphoto">'+pic+'</div><div class="artistbody"><small>'+H(a.role)+(a.id.startsWith("sample-")?" · sample profile":"")+'</small><h3>'+H(a.name)+'</h3>'+(a.experience?'<p>'+H(a.experience)+'</p>':"")+(a.bio?'<p>'+H(a.bio)+'</p>':"")+'<button class="btn small" data-book-artist="'+H(a.id)+'">Book with '+H(a.name.split(" ")[0])+' ↗</button></div></article>'}).join(""):'<p>No team profiles are listed for this branch yet.</p>'}
 function renderOffers(){const offers=validOffers(),section=$("offers");section.hidden=!offers.length;$("offerCards").innerHTML=offers.map(o=>'<article class="offercard"><small>'+H(o.discount||"Offer")+'</small><h3>'+H(o.title)+'</h3><p>'+H(o.details||"")+'</p>'+(o.validUntil?'<span>Valid until '+H(prettyDate(o.validUntil))+'</span>':"")+'<button type="button" class="linkbtn" data-offer="'+H(o.id)+'">Book with this offer ↗</button></article>').join("")}
 
 // ── Shop ───────────────────────────────────────────────────────────────────
 let shopCat="All",viewing=null;
 function qtyControl(id,qty,cls){return '<span class="qty '+(cls||"")+'"><button type="button" data-qty="'+H(id)+'" data-step="-1" aria-label="One less">−</button><b>'+qty+'</b><button type="button" data-qty="'+H(id)+'" data-step="1" aria-label="One more">+</button></span>'}
-function productAction(p){const q=bag[p.id]||0;return p.inStock===false?'<button disabled>Out of stock</button>':q?qtyControl(p.id,q):'<button data-product="'+H(p.id)+'">Add to bag +</button>'}
+function productAction(p){const q=bag[p.id]||0;return p.inStock===false?'<button disabled>Out of stock</button>':q?qtyControl(p.id,q):'<button data-product="'+H(p.id)+'">Add to bag</button>'}
 function renderProducts(){const all=products(),cats=["All",...new Set(all.map(p=>p.category||"Salon care"))];if(!cats.includes(shopCat))shopCat="All";
   $("shopChips").hidden=cats.length<3;$("shopChips").innerHTML=cats.map(c=>'<button type="button" role="tab" data-shopcat="'+H(c)+'" aria-selected="'+(c===shopCat)+'">'+H(c)+'</button>').join("");
   const list=all.filter(p=>shopCat==="All"||(p.category||"Salon care")===shopCat);
@@ -136,7 +144,7 @@ function renderProducts(){const all=products(),cats=["All",...new Set(all.map(p=
   if(viewing)renderProductView()}
 function renderProductView(){const p=data.products.find(x=>x.id===viewing);if(!p){$("productView").close();return}
   $("pvImg").innerHTML=p.photo?'<img src="'+H(p.photo)+'" alt="'+H(p.name)+'">':"";
-  $("pvBody").innerHTML='<small>'+H(p.category||"Salon care")+(p.id.startsWith("sample-")?" · sample":"")+'</small><h3 id="pvTitle">'+H(p.name)+'</h3><div class="price">'+H(p.price||"Price at salon")+'</div><p>'+H(p.description||"")+'</p><p>'+(p.inStock===false?"Out of stock right now.":"Reserve it now and collect it at "+H(branchLabel(currentBranch))+". Pay at the salon.")+'</p><div class="pvact productbottom">'+productAction(p)+((bag[p.id]||0)?'<button type="button" class="btn small" data-open-bag>View bag →</button>':"")+'</div>'}
+  $("pvBody").innerHTML='<small>'+H(p.category||"Salon care")+(p.id.startsWith("sample-")?" · sample":"")+'</small><h3 id="pvTitle">'+H(p.name)+'</h3><div class="price">'+H(p.price||"Price at salon")+'</div><p>'+H(p.description||"")+'</p><p>'+(p.inStock===false?"Out of stock right now.":"Collect it from "+H(branchLabel(currentBranch))+". Pay when you collect.")+'</p><div class="pvact productbottom">'+productAction(p)+((bag[p.id]||0)?'<button type="button" class="btn small" data-open-bag>View bag →</button>':"")+'</div>'}
 function openProduct(id){viewing=id;renderProductView();const d=$("productView");if(!d.open)d.showModal()}
 
 // ── Bag ────────────────────────────────────────────────────────────────────
@@ -145,7 +153,7 @@ function setQty(id,qty){const before=bag[id]||0;if(qty>0)bag[id]=Math.min(qty,20
 function updateCart(){const lines=bagLines(),count=lines.reduce((n,l)=>n+l.qty,0),total=lines.reduce((n,l)=>n+(l.p.amount||0)*l.qty,0),unpriced=lines.some(l=>!l.p.amount);
   const totalText=lines.length?(total?money(total):"")+(unpriced&&total?" + items priced at the salon":unpriced?"Priced at the salon":""):"";
   $("bagCount").textContent=count;$("bagCount").hidden=!count;
-  $("cartItems").innerHTML=lines.length?lines.map(l=>'<div class="cartitem"><div><h3>'+H(l.p.name)+'</h3><p>'+(l.p.amount?money(l.p.amount)+" each":"Price at salon")+(l.p.inStock===false?" · now out of stock":"")+'</p><button type="button" class="linkbtn" data-qty="'+H(l.p.id)+'" data-set="0">Remove</button></div><div class="cartright">'+qtyControl(l.p.id,l.qty,"small")+'<strong>'+(l.p.amount?money(l.p.amount*l.qty):"—")+'</strong></div></div>').join(""):'<p class="empty">Your bag is empty. Add products from “Take it home” to reserve them for pickup.</p>';
+  $("cartItems").innerHTML=lines.length?lines.map(l=>'<div class="cartitem"><div><h3>'+H(l.p.name)+'</h3><p>'+(l.p.amount?money(l.p.amount)+" each":"Price at salon")+(l.p.inStock===false?" · now out of stock":"")+'</p><button type="button" class="linkbtn" data-qty="'+H(l.p.id)+'" data-set="0">Remove</button></div><div class="cartright">'+qtyControl(l.p.id,l.qty,"small")+'<strong>'+(l.p.amount?money(l.p.amount*l.qty):"—")+'</strong></div></div>').join(""):'<div class="empty">Your bag is empty.<br><button type="button" class="btn small" data-see>See products</button></div>';
   $("cartTotal").textContent=totalText;$("cartTotal2").textContent=totalText;$("cartfoot").hidden=!lines.length;
   $("tabBadge").textContent=count;$("tabBadge").hidden=!count;$("bagBarText").textContent=count+(count===1?" item":" items")+(total?" · "+money(total):"");
   const showBar=count>0&&!$("drawer").classList.contains("show");$("bagBar").hidden=!count;$("bagBar").classList.toggle("show",showBar);document.body.classList.toggle("hasbag",count>0)}
@@ -159,33 +167,36 @@ function toggleBag(open){if(open){if($("productView").open)$("productView").clos
 
 // ── Everything together ───────────────────────────────────────────────────
 function renderBusiness(){renderBranchPage();renderHours();renderAnnouncement();$("rrAddress").textContent=data.business.rrAddress;$("nagarabhaviAddress").textContent=data.business.nagarabhaviAddress;const phone=$("contactPhone"),n=phoneOf();phone.href="tel:"+n.replace(/[^+0-9]/g,"");phone.textContent="Call "+branchLabel(currentBranch)+": "+n;$("bookCall").href=phone.href}
-function render(){data=NDD_API.applyCatalog(SalonData.load());renderServiceMenu();renderArtists();renderProducts();renderOffers();renderBusiness();renderWizard();updateCart();if(window.NDDX)NDDX.afterRender()}
+function render(){data=NDD_API.applyCatalog(SalonData.load());renderArtists();renderProducts();renderOffers();renderBusiness();renderWizard();updateCart();if(window.NDDX)NDDX.afterRender()}
 
 // Wizard
 $("wizSteps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)goStep(+b.dataset.step)});
-$("wizNext").addEventListener("click",()=>{if(stepValid(bk.step))goStep(bk.step+1)});
+$("wizNext").addEventListener("click",()=>{if(stepValid(bk.step))goStep(bk.step+1);else $("formError").textContent=bk.step===1?"Tap a service first.":"Tap a time first."});
+$("helpWa").addEventListener("click",()=>openWhatsApp(waLink(currentBranch,"Hello, I want to book a visit at "+branchLabel(currentBranch)+". Can you help me choose?")));
 $("wizBack").addEventListener("click",()=>goStep(bk.step-1));
 $("wizSwitch").addEventListener("click",()=>applyBranch(currentBranch==="RR Nagar"?"Nagarabhavi":"RR Nagar"));
 $("bookingForm").addEventListener("click",e=>{
   const c=e.target.closest("[data-cat]");if(c){bk.cat=c.dataset.cat;renderStep1();return}
   const s=e.target.closest("[data-svc]");if(s){const id=s.dataset.svc;toggleService(id);const f=document.querySelector('[data-svc="'+CSS.escape(id)+'"]');if(f)f.focus({preventScroll:true});return}
   const x=e.target.closest("[data-drop]");if(x){toggleService(x.dataset.drop);return}
+  const to=e.target.closest("[data-to]");if(to){goStep(+to.dataset.to);return}
+  const sn=e.target.closest("#soonBtn");if(sn){bk.date=sn.dataset.d;bk.time=+sn.dataset.t;renderWizard();goStep(3);return}
+  if(e.target.closest("[data-moredays]")){bk.moreDays=true;renderStep2();return}
   if(e.target.closest("[data-addmore]")){bk.cat="All";goStep(1);return}
-  const p=e.target.closest("[data-pro]");if(p){bk.artist=p.dataset.pro;renderStep1();renderSummary();return}
+  const p=e.target.closest("[data-pro]");if(p){bk.artist=p.dataset.pro;renderWizard();return}
   const d=e.target.closest("[data-day]");if(d&&!d.disabled){bk.date=d.dataset.day;bk.time=null;renderWizard();return}
   const t=e.target.closest("[data-time]");if(t){bk.time=+t.dataset.time;renderWizard();goStep(3);return}
   if(e.target.closest("[data-again]")){const l=lastVisit();if(l){bk.svcs=l.map(s=>s.id);bk.artist="any";bk.time=null;renderWizard();goStep(2)}}});
-["name","phone"].forEach(id=>$(id).addEventListener("input",()=>{$("wizNext").disabled=!stepValid(bk.step);$("formError").textContent=""}));
+["name","phone"].forEach(id=>$(id).addEventListener("input",()=>{$(id+"Err").textContent="";$("formError").textContent=""}));
 $("bookingForm").addEventListener("submit",e=>{e.preventDefault();$("formError").textContent="";
   for(let n=1;n<=2;n++)if(!stepValid(n)){goStep(n);$("formError").textContent=["","Please choose a service.","Please choose a day and time."][n];return}
-  const name=$("name").value.trim(),phone=cleanPhone($("phone").value);if(!name||!phone){$("formError").textContent="Please enter your name and a 10-digit mobile number.";$(name?"phone":"name").focus();return}
+  const name=$("name").value.trim(),phone=cleanPhone($("phone").value);if(!name||!phone){$("nameErr").textContent=name?"":"Please type your name.";$("phoneErr").textContent=phone?"":"Please type your 10-digit mobile number.";$(name?"phone":"name").focus();return}
   store.set(ME_KEY,{name,phone});NDDX.bookSubmit()});
 document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{bk.cat=b.dataset.category;bk.step=1;renderWizard();goToBooking()}));
 
 // Everything else that is clicked
 document.addEventListener("click",e=>{
-  const s=e.target.closest("[data-book-service]");if(s){fillBooking(s.dataset.bookService,null,true);return}
-  const a=e.target.closest("[data-book-artist]");if(a){const sel=document.querySelector('[data-artist-service="'+CSS.escape(a.dataset.bookArtist)+'"]');if(!sel.value){showToast("Choose a service with this artist first.");sel.focus();return}fillBooking(sel.value,a.dataset.bookArtist);return}
+  const a=e.target.closest("[data-book-artist]");if(a){const who=team().find(x=>x.id===a.dataset.bookArtist),cats=[...new Set(services().filter(s=>canDo(who,s.id)).map(s=>s.category))];bk.artist=who.id;bk.time=null;bk.cat=cats.length===1?cats[0]:"All";bk.step=1;renderWizard();goToBooking();showToast("Now choose a service with "+who.name+".");return}
   const v=e.target.closest("[data-view-product]");if(v){openProduct(v.dataset.viewProduct);return}
   const p=e.target.closest("[data-product]");if(p){const item=data.products.find(x=>x.id===p.dataset.product);if(item){setQty(item.id,(bag[item.id]||0)+1);showToast(item.name+" is in your bag.")}return}
   const q=e.target.closest("[data-qty]");if(q){const id=q.dataset.qty;setQty(id,q.dataset.set!=null?+q.dataset.set:(bag[id]||0)+(+q.dataset.step));return}
@@ -197,9 +208,11 @@ $("pvClose").addEventListener("click",()=>$("productView").close());
 $("productView").addEventListener("click",e=>{if(e.target===$("productView"))$("productView").close()});
 $("productView").addEventListener("close",()=>{viewing=null});
 $("toCheckout").addEventListener("click",()=>{if(bagLines().some(l=>l.p.inStock===false)){showToast("Remove the items that are out of stock first.");return}checkoutStep(true)});
+["orderName","orderPhone"].forEach(id=>$(id).addEventListener("input",()=>{$(id+"Err").textContent=""}));
+$("cartItems").addEventListener("click",e=>{if(e.target.closest("[data-see]")){toggleBag(false);$("shop").scrollIntoView()}});
 $("backToBag").addEventListener("click",()=>checkoutStep(false));
 $("checkoutBtn").addEventListener("click",()=>{$("orderError").textContent="";const name=$("orderName").value.trim(),phone=cleanPhone($("orderPhone").value);
-  if(!name||!phone){$("orderError").textContent="Please enter your name and a 10-digit mobile number.";$(name?"orderPhone":"orderName").focus();return}
+  $("orderNameErr").textContent=name?"":"Please type your name.";$("orderPhoneErr").textContent=phone?"":"Please type your 10-digit mobile number.";if(!name||!phone){$(name?"orderPhone":"orderName").focus();return}
   store.set(ME_KEY,{name,phone});NDDX.orderSubmit()});
 $("clearBag").addEventListener("click",()=>{bag={};store.set(BAG_KEY,bag);renderProducts();updateCart();$("clearBag").hidden=true;toggleBag(false)});
 $("bagBtn").addEventListener("click",()=>toggleBag(true));$("bagBar").addEventListener("click",()=>toggleBag(true));$("closeBag").addEventListener("click",()=>toggleBag(false));$("overlay").addEventListener("click",()=>toggleBag(false));document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleBag(false)});

@@ -26,9 +26,9 @@ const defaults={
     {id:"makeover",name:"Complete makeover",category:"More",duration:180,price:"₹4,999",amount:4999}
   ],
   artists:[
-    {id:"sample-hair",name:"Sample Hair Artist",role:"Hair specialist",experience:"Sample profile",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-hair.webp",branches:["RR Nagar","Nagarabhavi"],capabilities:["haircut","colour","keratin","beard","kids","hairspa"]},
-    {id:"sample-skin",name:"Sample Skin Artist",role:"Skin specialist",experience:"Sample profile",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-skin.webp",branches:["RR Nagar"],capabilities:["facial","skincare"]},
-    {id:"sample-nails",name:"Sample Nail Artist",role:"Nail specialist",experience:"Sample profile",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-nails.webp",branches:["Nagarabhavi"],capabilities:["manicure","pedicure"]}
+    {id:"sample-hair",name:"Sample Hair Artist",role:"Hair specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-hair.webp",branches:["RR Nagar","Nagarabhavi"],capabilities:["haircut","colour","keratin","beard","kids","hairspa"]},
+    {id:"sample-skin",name:"Sample Skin Artist",role:"Skin specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-skin.webp",branches:["RR Nagar"],capabilities:["facial","skincare"]},
+    {id:"sample-nails",name:"Sample Nail Artist",role:"Nail specialist",experience:"",bio:"Replace this generated portrait with a real team member.",photo:"assets/artist-nails.webp",branches:["Nagarabhavi"],capabilities:["manicure","pedicure"]}
   ],
   products:[
     {id:"sample-shampoo",name:"Everyday Shampoo",category:"Hair care",amount:449,price:"₹449",stock:24,description:"Sample product. Replace with the salon's actual shampoo.",photo:"assets/product-shampoo.webp"},

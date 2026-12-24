@@ -13,7 +13,7 @@ let tt;UI.toast=function(msg){let t=$("toast");if(!t){t=document.createElement("
 // ── Dialog helper: UI.dialog(html, {wide}) → <dialog>; resolves nothing, close() removes it ──
 UI.dialog=function(html,opts){opts=opts||{};const d=document.createElement("dialog");d.className="nd-dialog"+(opts.wide?" wide":"");
   d.innerHTML='<button type="button" class="nd-x" aria-label="Close">×</button><div class="nd-body">'+html+'</div>';document.body.appendChild(d);
-  d.querySelector(".nd-x").addEventListener("click",()=>d.close());d.addEventListener("click",e=>{if(e.target===d)d.close()});
+  d.querySelector(".nd-x").addEventListener("click",()=>d.close());d.addEventListener("click",e=>{if(e.target===d&&!opts.keep)d.close()});
   d.addEventListener("close",()=>{setTimeout(()=>d.remove(),50);if(opts.onClose)opts.onClose()});d.showModal();return d};
 
 // ── Sign-in: demo Google (name + email) or mobile OTP ───────────────────────────
