@@ -141,7 +141,8 @@ let shopCat="All",viewing=null;
 function qtyControl(id,qty,cls){return '<span class="qty '+(cls||"")+'"><button type="button" data-qty="'+H(id)+'" data-step="-1" aria-label="One less">−</button><b>'+qty+'</b><button type="button" data-qty="'+H(id)+'" data-step="1" aria-label="One more">+</button></span>'}
 function productAction(p){const q=bag[p.id]||0;return p.inStock===false?'<button disabled>Out of stock</button>':q?qtyControl(p.id,q):'<button data-product="'+H(p.id)+'">Add to bag</button>'}
 function renderProducts(){const all=products(),cats=["All",...new Set(all.map(p=>p.category||"Salon care"))];if(!cats.includes(shopCat))shopCat="All";
-  $("shopChips").hidden=cats.length<3;$("shopChips").innerHTML=cats.map(c=>'<button type="button" role="tab" data-shopcat="'+H(c)+'" aria-selected="'+(c===shopCat)+'">'+H(c)+'</button>').join("");
+  $("shopChips").hidden=cats.length<3||products().length<7; // a filter only helps when there is a lot to filter
+  $("shopChips").innerHTML=cats.map(c=>'<button type="button" role="tab" data-shopcat="'+H(c)+'" aria-selected="'+(c===shopCat)+'">'+H(c)+'</button>').join("");
   const list=all.filter(p=>shopCat==="All"||(p.category||"Salon care")===shopCat);
   $("productGrid").innerHTML=list.length?list.map((p,i)=>{const image=p.photo?'<img loading="lazy" src="'+H(p.photo)+'" alt="'+H(p.name)+'">':'<div class="bottle"></div>';
   return '<article class="product'+(p.inStock===false?" soldout":"")+'"><button type="button" class="productimage '+["a","b","c"][i%3]+'" data-view-product="'+H(p.id)+'" aria-label="View '+H(p.name)+'">'+image+'</button><div class="productbody"><small>'+H(p.category||"Salon care")+(SalonData.isSample(p)?" · Example":"")+(p.stock>0&&p.stock<=5?" · only "+p.stock+" left":"")+'</small><h3><button type="button" data-view-product="'+H(p.id)+'">'+H(p.name)+'</button></h3><p>'+H(p.description||"")+'</p><div class="productbottom"><span class="price">'+H(p.price||"Price at salon")+'</span>'+productAction(p)+'</div></div></article>'}).join(""):'<p>No products are listed for this salon yet.</p>';
@@ -220,7 +221,6 @@ $("backToBag").addEventListener("click",()=>checkoutStep(false));
 $("checkoutBtn").addEventListener("click",()=>{$("orderError").textContent="";const name=$("orderName").value.trim(),phone=cleanPhone($("orderPhone").value);
   $("orderNameErr").textContent=name?"":"Please type your name.";$("orderPhoneErr").textContent=phone?"":"Please type your 10-digit mobile number.";if(!name||!phone){$(name?"orderPhone":"orderName").focus();return}
   store.set(ME_KEY,{name,phone});NDDX.orderSubmit()});
-$("clearBag").addEventListener("click",()=>{bag={};store.set(BAG_KEY,bag);renderProducts();updateCart();$("clearBag").hidden=true;toggleBag(false)});
 $("bagBtn").addEventListener("click",()=>toggleBag(true));$("bagBar").addEventListener("click",()=>toggleBag(true));$("closeBag").addEventListener("click",()=>toggleBag(false));$("overlay").addEventListener("click",()=>toggleBag(false));document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleBag(false)});
 $("announceClose").addEventListener("click",()=>{try{sessionStorage.setItem("ndd-announce",data.settings.announcement)}catch(e){}$("announce").hidden=true});
 function toggleMenu(open){$("mobileMenu").classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",String($("mobileMenu").classList.contains("open")))}

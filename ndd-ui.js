@@ -53,7 +53,8 @@ const CONSENT="ndd-consent";
 function consentVal(){try{return localStorage.getItem(CONSENT)}catch(e){return null}}
 function applyConsent(v){try{localStorage.setItem(CONSENT,v)}catch(e){}
   if(v==="yes"&&ANALYTICS_ID&&!window.__gaLoaded){window.__gaLoaded=true;const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+ANALYTICS_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",ANALYTICS_ID,{anonymize_ip:true})}}
-UI.consent=function(){const v=consentVal();if(v){applyConsent(v);return}
+UI.consent=function(){if(!ANALYTICS_ID)return; // nothing is counted, so there is nothing to ask
+  const v=consentVal();if(v){applyConsent(v);return}
   const b=document.createElement("div");b.className="nd-consent";b.setAttribute("role","dialog");b.setAttribute("aria-label","Cookies and privacy");
   b.innerHTML='<p>May we count visits to improve the site? <a href="privacy.html">Privacy</a></p><div><button type="button" class="nd-btn" data-c="no">No thanks</button><button type="button" class="nd-btn gold" data-c="yes">Allow</button></div>';
   b.addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(!c)return;applyConsent(c.dataset.c);b.remove()});
@@ -68,7 +69,7 @@ UI.mapEmbed=function(host,address){host.innerHTML='<button type="button" class="
 // Resize a chosen photo and return it as a small JPEG data URL (stored in the browser in this demo).
 UI.fileToDataURL=function(file,maxW,q){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,maxW/img.width),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q||.8))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})};
 // If the owner edited the FAQ in the admin, show that instead of the built-in text.
-UI.renderFaq=function(){const list=A.faq();if(!list||!list.length)return;const item=q=>"<details><summary>"+H(q.q)+"</summary><p>"+H(q.a)+"</p></details>";document.querySelectorAll(".nd-faq").forEach(box=>{box.innerHTML=list.slice(0,4).map(item).join("")+(list.length>4?'<div class="nd-faq-more" hidden>'+list.slice(4).map(item).join("")+'</div><button type="button" class="nd-btn nd-morebtn" onclick="this.previousElementSibling.hidden=false;this.remove()">Show all '+list.length+" questions</button>":"")})};
+UI.renderFaq=function(){const list=A.faq();if(!list||!list.length)return;const item=q=>"<details><summary>"+H(q.q)+"</summary><p>"+H(q.a)+"</p></details>";document.querySelectorAll(".nd-faq").forEach(box=>{box.innerHTML=list.slice(0,list.length>6?4:6).map(item).join("")+(list.length>6?'<div class="nd-faq-more" hidden>'+list.slice(4).map(item).join("")+'</div><button type="button" class="nd-btn nd-morebtn" onclick="this.previousElementSibling.hidden=false;this.remove()">Show all '+list.length+" questions</button>":"")})};
 UI.stars=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
 UI.signedLabel=function(){const u=A.me();return u?(u.name||"Account").split(" ")[0]:"Sign in"};
 window.NDDUI=UI;

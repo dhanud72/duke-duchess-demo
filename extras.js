@@ -37,7 +37,7 @@ function decorate(){if(decorated)return;decorated=true;
   $("checkoutBtn").className="btn";$("checkoutBtn").textContent="Place order";
   const note=document.querySelector("#checkA .cartnote");if(note)note.textContent="Collect from the salon and pay there.";
   // maps on the branch cards
-  document.querySelectorAll("#reviews,#plans").forEach(s=>s.hidden=false);
+  document.querySelectorAll("#plans").forEach(s=>s.hidden=false);
 }
 const $=id=>document.getElementById(id);
 
@@ -142,9 +142,11 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-usecode]")
 
 // ── Reviews ───────────────────────────────────────────────────────────────────────
 function renderReviews(){const list=A.reviews(currentBranch).filter(r=>!r.demo),s=A.ratingSummary(currentBranch);
+  // No reviews yet: no empty section. It appears with the first approved review.
+  $("reviews").hidden=!list.length;document.querySelectorAll("[data-revlink]").forEach(a=>a.hidden=!list.length);
   $("revIntro").textContent=s.count?s.avg.toFixed(1)+" ★ from "+s.count+" review"+(s.count===1?"":"s")+" at "+branchLabel(currentBranch)+".":"Been to our "+branchLabel(currentBranch)+" salon? Tell others how it was.";
   $("revList").innerHTML=list.length?list.slice(0,6).map(r=>'<article class="nd-rev"><div class="st" aria-label="'+r.rating+' out of 5">'+U.stars(r.rating)+'</div><p>'+E(r.text)+'</p><small>'+E(r.name)+(r.verified?' · verified visit':'')+' · '+E(A.fmtDate(r.date))+'</small></article>').join(""):"";$("revList").hidden=!list.length}
-document.addEventListener("click",e=>{if(e.target.id!=="revWrite")return;const u=A.me();let rating=5;
+document.addEventListener("click",e=>{if(!e.target.closest("[data-review]"))return;const u=A.me();let rating=5;
   const d=U.dialog('<h2>Write a review</h2><p class="nd-sub">About '+E(branchLabel(currentBranch))+'. It appears after the salon approves it.</p><form class="nd-form"><div class="nd-stars" id="starPick" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(n=>'<button type="button" role="radio" data-n="'+n+'" aria-label="'+n+' star'+(n>1?"s":"")+'" aria-checked="'+(n===5)+'">★</button>').join("")+'</div><label>Your name<input name="name" required value="'+E(u?u.name:"")+'"></label><label>Mobile <span class="nd-opt">(to mark your visit as verified)</span><input name="phone" type="tel" value="'+E(u?u.phone:"")+'"></label><label>Your review<textarea name="text" rows="4" maxlength="500" required></textarea></label><p class="nd-err"></p><button class="nd-btn gold" type="submit">Send review</button></form>');
   const paint=()=>d.querySelectorAll("#starPick button").forEach(b=>{const on=+b.dataset.n<=rating;b.classList.toggle("on",on);b.setAttribute("aria-checked",String(+b.dataset.n===rating))});paint();
   d.querySelector("#starPick").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){rating=+b.dataset.n;paint()}});

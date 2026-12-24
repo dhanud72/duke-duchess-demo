@@ -104,7 +104,7 @@ footer .themebar{margin-top:10px}
 .branchdialog i,.branchdialog small,.scrollcue,.gchips b,.gchips small,.product .btn,.product button,.reality-grid *,.galleryitem *,.contactphone,.product small{font-size:13px!important}
 .branchdialog i{min-height:44px;display:inline-flex!important;align-items:center;padding:0 16px!important}
 .scrollcue{min-height:44px!important}
-.navlinks a,.nd-head nav a,.nd-head .brandmini,.contactphone,#bookCall,.bookingnote a,.linkbtn{display:inline-flex!important;align-items:center;min-height:44px!important}
+.navlinks a,.nd-head nav a,.nd-head .brandmini,.contactphone,.bookingnote a,.linkbtn{display:inline-flex!important;align-items:center;min-height:44px!important}
 .bookingnote a,p .linkbtn,.wizhelp a{min-height:0!important;padding:10px 0}
 .product button:not(.btn){min-height:44px!important}
 .status,footer p,footer .footlinks a,footer .footlinks button{font-size:14px!important}
@@ -123,3 +123,6 @@ body.atbooking .bagbar{display:none!important}
 [data-theme=beige] .headbook,[data-theme=beige] .nd-page .nd-head .headbook{background:#3B2A20!important;color:#fff!important}
 [data-theme=sky] .subbar{background:#F6FAFD;border-color:#1f334722}[data-theme=beige] .subbar{background:#FBF5EC;border-color:#3b2a2022}
 [data-theme=sky] .subbar a,[data-theme=sky] .nd-page .subbar a.on{color:#1F3347!important}[data-theme=beige] .subbar a,[data-theme=beige] .nd-page .subbar a.on{color:#3B2A20!important}
+[hidden]{display:none!important}
+.product h3 button,.product h3{font-size:20px!important}
+footer .footlinks button{font-weight:inherit!important;font-family:inherit!important}footer .footlinks a,footer .footlinks button{font-weight:500!important}

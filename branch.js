@@ -28,8 +28,8 @@ const team=data.artists.filter(a=>here(a)&&!SalonData.isSample(a));$("teamSec").
 $("team").innerHTML=team.length?team.map(a=>'<div class="m">'+(a.photo?'<img src="'+E(a.photo)+'" alt="'+E(a.name)+'" loading="lazy">':'')+'<b>'+E(a.name)+'</b><br><small>'+E(a.role||"")+'</small></div>').join(""):"";
 
 // Reviews
-const rv=A.reviews(br).filter(r=>!r.demo).slice(0,6);
-$("reviews").innerHTML=rv.length?rv.map(r=>'<article class="nd-rev"><div class="st" aria-label="'+r.rating+' out of 5">'+U.stars(r.rating)+'</div><p>'+E(r.text)+'</p><small>'+E(r.name)+" · "+E(A.fmtDate(r.date))+'</small></article>').join(""):"<p>Been here? Tell others how it was.</p>";
+const rv=A.reviews(br).filter(r=>!r.demo).slice(0,6);$("revSec").hidden=!rv.length;
+$("reviews").innerHTML=rv.length?rv.map(r=>'<article class="nd-rev"><div class="st" aria-label="'+r.rating+' out of 5">'+U.stars(r.rating)+'</div><p>'+E(r.text)+'</p><small>'+E(r.name)+" · "+E(A.fmtDate(r.date))+'</small></article>').join(""):"";
 
 [...document.querySelectorAll(".nd-gallery img")].forEach((img,i)=>{const s=data.photos[key+"G"+(i+1)];if(s)img.src=s});
 const hp=data.photos[key+"Hero"],hi=document.querySelector(".nd-hero img");if(hp&&hi)hi.src=hp;
