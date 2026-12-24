@@ -56,8 +56,11 @@ function applyConsent(v){try{localStorage.setItem(CONSENT,v)}catch(e){}
   if(v==="yes"&&ANALYTICS_ID&&!window.__gaLoaded){window.__gaLoaded=true;const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+ANALYTICS_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",ANALYTICS_ID,{anonymize_ip:true})}}
 UI.consent=function(){const v=consentVal();if(v){applyConsent(v);return}
   const b=document.createElement("div");b.className="nd-consent";b.setAttribute("role","dialog");b.setAttribute("aria-label","Cookies and privacy");
-  b.innerHTML='<p>We use a few cookies to keep the site working. With your OK we also use privacy-friendly analytics to improve it. Read our <a href="privacy.html">privacy policy</a>.</p><div><button type="button" class="nd-btn" data-c="no">Essential only</button><button type="button" class="nd-btn gold" data-c="yes">Accept analytics</button></div>';
-  b.addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(!c)return;applyConsent(c.dataset.c);b.remove()});document.body.appendChild(b)};
+  b.innerHTML='<p>May we count visits to improve the site? <a href="privacy.html">Privacy</a></p><div><button type="button" class="nd-btn" data-c="no">No thanks</button><button type="button" class="nd-btn gold" data-c="yes">Allow</button></div>';
+  b.addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(!c)return;applyConsent(c.dataset.c);b.remove()});
+  // On the home page stay out of the way of the branch picker and the booking form: show only after a moment on another part.
+  const gates=[$("branchDialog"),$("booking")].filter(Boolean);if(!gates.length||!("IntersectionObserver" in window)){document.body.appendChild(b);return}
+  let timer;const inView=new Map(),io=new IntersectionObserver(es=>{es.forEach(x=>inView.set(x.target,x.isIntersecting));clearTimeout(timer);if([...inView.values()].some(Boolean))return;timer=setTimeout(()=>{io.disconnect();document.body.appendChild(b)},1200)},{rootMargin:"-120px 0px"});gates.forEach(g=>io.observe(g))};
 
 // ── "Show map": the embed only loads when asked (faster page, no tracking until then) ──
 UI.mapEmbed=function(host,address){host.innerHTML='<button type="button" class="nd-btn mapbtn">Show map</button>';

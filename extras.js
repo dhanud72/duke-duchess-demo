@@ -15,19 +15,20 @@ function decorate(){if(decorated)return;decorated=true;
     b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="acctname" id="acctName"></span>';
     right.insertBefore(b,$("bagBtn"));b.addEventListener("click",()=>{if(A.me())location.href="account.html";else U.signIn(()=>{refreshAccount();location.href="account.html"})})}
   // booking step 4 extras
-  const v4=document.querySelector('.wizview[data-view="4"]');
-  v4.insertAdjacentHTML("beforeend",'<div class="nd-extra" id="bkExtra"><div class="field full"><label for="bkEmail">Email <span class="optional">(for your confirmation)</span></label><input id="bkEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>'+
-   '<div class="nd-promo"><input id="bkCoupon" placeholder="Offer code" aria-label="Offer code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApply">Apply</button></div>'+
-   '<div class="nd-promo"><input id="bkGift" placeholder="Gift card code" aria-label="Gift card code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApplyG">Apply</button></div>'+
+  const v4=document.querySelector('.wizview[data-view="3"]');
+  v4.insertAdjacentHTML("beforeend",'<div class="nd-extra" id="bkExtra">'+
+   '<div class="nd-promo"><input id="bkCoupon" placeholder="Offer or influencer code" aria-label="Offer or influencer code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApply">Apply</button></div>'+
+   '<details class="bkmore" id="bkMore"><summary>Add a note, email or gift card</summary><div class="field full"><label for="bkEmail">Email <span class="optional">(for your confirmation)</span></label><input id="bkEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="nd-promo"><input id="bkGift" placeholder="Gift card code" aria-label="Gift card code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApplyG">Apply</button></div></details>'+
    '<label class="nd-check" id="bkPassRow" hidden><input type="checkbox" id="bkPass"> <span>Use my pass <small id="bkPassLeft"></small></span></label>'+
    '<label class="nd-check" id="bkPtsRow" hidden><input type="checkbox" id="bkPts"> <span>Use my <b id="bkPtsN"></b> loyalty points</span></label>'+
    '<fieldset class="nd-pay" id="bkPay"><legend>Payment</legend><label><input type="radio" name="bkpay" value="salon" checked> Pay at the salon</label><label><input type="radio" name="bkpay" value="online"> Pay now online <small>(demo)</small></label></fieldset>'+
    '<div class="nd-quote" id="bkQuote" aria-live="polite"></div></div>');
+  $("bkMore").querySelector("summary").after($("notes").closest(".field"));
   const ex=$("bkExtra");ex.addEventListener("input",refreshQuote);ex.addEventListener("change",refreshQuote);$("bkApply").addEventListener("click",refreshQuote);$("bkApplyG").addEventListener("click",refreshQuote);
   // bag checkout extras
   const cb=$("checkB");cb.querySelector(".carttotal.small").hidden=true;
   cb.querySelector(".carttotal.small").insertAdjacentHTML("beforebegin",'<div class="nd-extra" id="ordExtra"><div class="field"><label for="ordEmail">Email <span class="optional">(for your receipt)</span></label><input id="ordEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>'+
-   '<div class="nd-promo"><input id="ordCoupon" placeholder="Offer code" aria-label="Offer code" autocapitalize="characters"><button type="button" class="nd-btn" id="ordApply">Apply</button></div>'+
+   '<div class="nd-promo"><input id="ordCoupon" placeholder="Offer or influencer code" aria-label="Offer or influencer code" autocapitalize="characters"><button type="button" class="nd-btn" id="ordApply">Apply</button></div>'+
    '<div class="nd-promo"><input id="ordGift" placeholder="Gift card code" aria-label="Gift card code" autocapitalize="characters"><button type="button" class="nd-btn" id="ordApplyG">Apply</button></div>'+
    '<label class="nd-check" id="ordPtsRow" hidden><input type="checkbox" id="ordPts"> <span>Use my <b id="ordPtsN"></b> loyalty points</span></label>'+
    '<fieldset class="nd-pay"><legend>Payment</legend><label><input type="radio" name="ordpay" value="salon" checked> Pay when I collect</label><label><input type="radio" name="ordpay" value="online"> Pay now online <small>(demo)</small></label></fieldset>'+
@@ -41,13 +42,23 @@ function decorate(){if(decorated)return;decorated=true;
   const fl=document.querySelector(".footlinks");
   if(fl)fl.insertAdjacentHTML("beforeend",'<a href="rr-nagar.html">R R Nagar</a><a href="nagarabhavi.html">Nagarabhavi</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="account.html">My account</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="cancellation.html">Cancellation</a><a href="refund.html">Refunds</a><a href="admin.html">Admin (demo)</a>');
   // text updates now that booking is real
-  const perks=document.querySelectorAll(".perks li");if(perks.length>=3){perks[0].textContent="Live availability by stylist";perks[1].textContent="Confirmation by email and WhatsApp";perks[2].textContent="Pay at the salon or online";}
-  const bp=document.querySelector(".bookingcopy>p");if(bp)bp.textContent="Pick a service, a stylist and a time that suits you. You see only times that are really free, and your confirmation arrives straight away.";
-  const how=document.querySelector(".bookingnote ol");if(how)how.innerHTML="<li>Pick a service, a day and a free time.</li><li>Add a code, pass or points if you have them.</li><li>Confirm. Change or cancel any time up to "+A.settings().cancelHours+" hours before.</li>";
+  const perks=document.querySelectorAll(".perks li");if(perks.length>=3){perks[0].textContent="Several services in one visit";perks[1].textContent="Confirmation by email and WhatsApp";perks[2].textContent="Pay at the salon or online";}
+  const bp=document.querySelector(".bookingcopy>p");if(bp)bp.textContent="Pick one or more services, a stylist and a time that suits you. You see only times that are really free, and your confirmation arrives straight away.";
+  const how=document.querySelector(".bookingnote ol");if(how)how.innerHTML="<li>Tap the services you want.</li><li>Tap a free time.</li><li>Enter your name and mobile, and confirm. Change or cancel any time up to "+A.settings().cancelHours+" hours before.</li>";
   const sub=document.querySelector("footer .bottom span:last-child");if(sub)sub.textContent="Online booking, orders and payments on this demo are for preview only.";
   document.querySelectorAll("#reviews,#plans").forEach(s=>s.hidden=false);
 }
 const $=id=>document.getElementById(id);
+
+// ── Influencer links: index.html?code=PRIYA10 fills the code in for the booking and the shop, for 30 days ──
+const CODE_KEY="ndd-code";
+function savedCode(){const v=store.get(CODE_KEY,null);if(!v)return "";if(Date.now()-v.at>30*864e5||!A.codeInfo(v.code)){store.set(CODE_KEY,null);return ""}return v.code}
+function fillCode(){const c=savedCode();if(c)["bkCoupon","ordCoupon"].forEach(id=>{const e=$(id);if(e&&!e.value&&!e.dataset.touched)e.value=c})}
+function codeUsed(c){if(c&&c===savedCode()){store.set(CODE_KEY,null);["bkCoupon","ordCoupon"].forEach(id=>{if($(id))$(id).value=""})}}
+document.addEventListener("input",e=>{if(e.target.id==="bkCoupon"||e.target.id==="ordCoupon")e.target.dataset.touched="1"});
+function codeFromLink(raw){const c=A.codeInfo(raw);if(!c){U.toast("The code in this link is no longer active. You can still book as usual.");return}
+  store.set(CODE_KEY,{code:c.code,at:Date.now()});let seen=false;try{seen=sessionStorage.getItem("ndd-code-seen")===c.code;sessionStorage.setItem("ndd-code-seen",c.code)}catch(e){}if(!seen)A.trackCodeVisit(c.code);
+  fillCode();U.toast(c.code+" is saved: "+(c.type==="percent"?c.value+"%":money(c.value))+" off when you "+(c.scope==="order"?"shop":"book")+".")}
 
 // ── Header account button + prefill ─────────────────────────────────────────────
 function refreshAccount(){const u=A.me(),n=$("acctName");if(!n)return;n.textContent=u?(u.name||"Account").split(" ")[0]:"Sign in";$("acctBtn").classList.toggle("on",!!u);
@@ -56,37 +67,40 @@ function refreshAccount(){const u=A.me(),n=$("acctName");if(!n)return;n.textCont
 
 // ── Booking: price, offers, payment ──────────────────────────────────────────────
 function bookInput(){const v=id=>($(id)?$(id).value.trim():"");const u=A.me();
-  return {branch:currentBranch,serviceId:bk.svc,artistId:bk.artist,date:bk.date,time:bk.time,name:v("name"),phone:cleanPhone(v("phone")),email:v("bkEmail"),notes:v("notes"),coupon:v("bkCoupon"),giftCode:v("bkGift"),
+  return {branch:currentBranch,serviceIds:bk.svcs.slice(),artistId:bk.artist,date:bk.date,time:bk.time,name:v("name"),phone:cleanPhone(v("phone")),email:v("bkEmail"),notes:v("notes"),coupon:v("bkCoupon"),giftCode:v("bkGift"),
     points:$("bkPts")&&$("bkPts").checked&&u?u.points:0,useMembership:!!($("bkPass")&&$("bkPass").checked&&!$("bkPassRow").hidden),pay:(document.querySelector('input[name="bkpay"]:checked')||{}).value||"salon"}}
-function quoteBooking(i){const svc=svcOf(),u=A.me(),sub=svc?(SalonData.priceFor(svc,i.branch)||0):0,mem=i.useMembership?A.membershipFor({userId:u&&u.id,phone:i.phone},svc):null;
-  return {sub,svc,q:A.quote({kind:"booking",subtotal:sub,coupon:i.coupon,points:i.points,giftCode:i.giftCode,useMembership:!!mem,membershipId:mem&&mem.id,phone:i.phone,userId:u&&u.id})}}
-function quoteHTML(sub,q,payNote,lbl){if(!sub)return '<p>The price for this service is confirmed at the salon.</p>';
+function quoteBooking(i){const svcs=svcsOf(),u=A.me(),sub=svcs.reduce((n,s)=>n+(SalonData.priceFor(s,i.branch)||0),0),pass=i.useMembership?A.passFor({userId:u&&u.id,phone:i.phone},i.serviceIds,i.branch):null,mem=pass&&pass.membership;
+  return {sub,svcs,q:A.quote({kind:"booking",subtotal:sub,coupon:i.coupon,points:i.points,giftCode:i.giftCode,useMembership:!!mem,membershipId:mem&&mem.id,memberAmount:pass?pass.amount:0,phone:i.phone,userId:u&&u.id})}}
+function quoteHTML(sub,q,payNote,lbl,lines){if(!sub)return '<p>The price is confirmed at the salon.</p>';
   const row=(l,v,neg)=>'<div><span>'+l+'</span><b>'+(neg?"−":"")+money(v)+'</b></div>';
-  return row(lbl||"Service",sub)+(q.member?row("Pass session",q.member,true):"")+(q.couponDiscount?row("Offer "+q.coupon,q.couponDiscount,true):"")+(q.points?row("Loyalty points",q.points,true):"")+(q.gift?row("Gift card",q.gift,true):"")+
+  return (lines&&lines.length>1?lines.map(l=>l.p?row(E(l.n),l.p):'<div><span>'+E(l.n)+'</span><b>At salon</b></div>').join(""):row(lbl||"Service",sub))+(q.member?row("Pass session",q.member,true):"")+(q.couponDiscount?row("Offer "+q.coupon,q.couponDiscount,true):"")+(q.points?row("Loyalty points",q.points,true):"")+(q.gift?row("Gift card",q.gift,true):"")+
     '<div class="tot"><span>'+(payNote||"To pay")+'</span><b>'+money(q.total)+'</b></div>'+q.msgs.filter(Boolean).map(m=>'<p class="nd-msg">'+E(m)+'</p>').join("")}
-function refreshQuote(){const svc=svcOf();if(!$("bkQuote")||!svc||bk.step!==4)return;const u=A.me(),i=bookInput();
-  const mem=u||i.phone?A.membershipFor({userId:u&&u.id,phone:i.phone},svc):null;$("bkPassRow").hidden=!mem;if(mem)$("bkPassLeft").textContent="("+mem.remaining+" session"+(mem.remaining===1?"":"s")+" left)";
+function refreshQuote(){const svcs=svcsOf();if(!$("bkQuote")||!svcs.length||bk.step!==3)return;const u=A.me(),i=bookInput();
+  const pass=u||i.phone?A.passFor({userId:u&&u.id,phone:i.phone},i.serviceIds,i.branch):null,mem=pass&&pass.membership;$("bkPassRow").hidden=!mem;if(mem)$("bkPassLeft").textContent="("+(svcs.length>1?"for "+pass.service.name+", ":"")+mem.remaining+" session"+(mem.remaining===1?"":"s")+" left)";
   const pts=u?u.points:0,pmin=A.settings().pointsMin;$("bkPtsRow").hidden=!(u&&pts>=pmin);$("bkPtsN").textContent=pts;
+  if($("notes").value&&!$("bkMore").dataset.seen){$("bkMore").open=true;$("bkMore").dataset.seen="1"}
   const {sub,q}=quoteBooking(bookInput());$("bkPay").hidden=!sub;
-  $("bkQuote").innerHTML=quoteHTML(sub,q,document.querySelector('input[name="bkpay"]:checked').value==="online"?"To pay now":"To pay at the salon")}
+  $("bkQuote").innerHTML=quoteHTML(sub,q,document.querySelector('input[name="bkpay"]:checked').value==="online"?"To pay now":"To pay at the salon","Service",svcs.map(s=>({n:s.name,p:SalonData.priceFor(s,currentBranch)||0})))}
 
 async function bookSubmit(){
-  const btn=$("wizSubmit"),i=bookInput(),{sub,svc,q}=quoteBooking(i);if(!svc)return;
+  const btn=$("wizSubmit"),i=bookInput(),{sub,svcs,q}=quoteBooking(i);if(!svcs.length)return;
   let paid=false,payRef="",pay=i.pay;if(!sub)pay="salon";
   btn.disabled=true;
   try{
-    if(pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:svc.name+" · "+prettyDate(i.date)+", "+clock(i.time)});if(!r){return}paid=true;payRef=r.ref}else paid=true}
+    if(pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:svcs.map(s=>s.name).join(" + ")+" · "+prettyDate(i.date)+", "+clock(i.time)});if(!r){return}paid=true;payRef=r.ref}else paid=true}
     const res=A.createBooking(Object.assign(i,{pay,paid,payRef}));
-    if(!res.ok){$("formError").textContent=res.msg;bk.time=null;goStep(3);return}
-    confirmBooking(res.booking);
+    if(!res.ok){bk.time=null;bk.step=2;renderWizard();$("formError").textContent=res.msg;return}
+    codeUsed(res.booking.coupon);confirmBooking(res.booking);
   }finally{btn.disabled=false}}
 
 function download(name,type,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function confirmBooking(b){
-  const svc=data.services.find(s=>s.id===b.serviceId),art=data.artists.find(a=>a.id===b.artistId);
-  const msg=["Hello New Duke & Duchess ("+branchLabel(b.branch)+"), I've booked online:","","• "+b.serviceName+" ("+b.dur+" min)","• Specialist: "+(art?art.name:"Any available"),"• "+new Date(b.date+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+", "+clock(b.time),"• Name: "+b.name,"• Ref: "+b.id].join("\n");
+  store.set(LAST_KEY,{ids:A.visitParts(b).map(p=>p.serviceId)});
+  const parts=A.visitParts(b),team=A.staffNames(b),many=parts.length>1,nameOf=id=>(data.artists.find(a=>a.id===id)||{}).name;
+  const msg=["Hello New Duke & Duchess ("+branchLabel(b.branch)+"), I've booked online:","",...parts.map(p=>"• "+p.serviceName+" ("+p.dur+" min)"),"• Specialist: "+(team||"Any available"),"• "+new Date(b.date+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+", "+clock(b.time),"• Name: "+b.name,"• Ref: "+b.id].join("\n");
   const d=U.dialog('<div class="nd-ok">✓</div><h2>You\'re booked!</h2><p class="nd-sub">Ref <b>'+E(b.id)+'</b></p>'+
-    '<dl class="nd-dl"><div><dt>Service</dt><dd>'+E(b.serviceName)+' · '+b.dur+' min</dd></div><div><dt>When</dt><dd>'+E(A.fmtDate(b.date))+', '+E(clock(b.time))+'</dd></div><div><dt>Where</dt><dd>'+E(branchLabel(b.branch))+'</dd></div>'+(art?'<div><dt>With</dt><dd>'+E(art.name)+'</dd></div>':'')+
+    '<dl class="nd-dl">'+(many?parts.map(p=>'<div><dt>'+E(clock(p.time))+'</dt><dd>'+E(p.serviceName)+(nameOf(p.artistId)?'<br><small>with '+E(nameOf(p.artistId))+'</small>':'')+'</dd></div>').join(""):'<div><dt>Service</dt><dd>'+E(b.serviceName)+' · '+b.dur+' min</dd></div>')+'<div><dt>When</dt><dd>'+E(A.fmtDate(b.date))+', '+E(clock(b.time))+'</dd></div><div><dt>Where</dt><dd>'+E(branchLabel(b.branch))+'</dd></div>'+(team&&!many?'<div><dt>With</dt><dd>'+E(team)+'</dd></div>':'')+
+    (b.discount?'<div><dt>Code '+E(b.coupon)+'</dt><dd>−'+money(b.discount)+'</dd></div>':'')+
     '<div><dt>Payment</dt><dd>'+(b.total?(b.paid?"Paid "+money(b.total)+" online (demo)":money(b.total)+" at the salon"):(b.price?"Nothing to pay":"Price confirmed at the salon"))+'</dd></div></dl>'+
     '<p class="nd-sub">We sent an email and a WhatsApp confirmation, and will send a reminder 24 hours before. <small>(Demo: see Admin → Messages.)</small></p>'+
     '<div class="nd-actions"><button type="button" class="nd-btn gold" data-a="ics">Add to calendar</button><button type="button" class="nd-btn" data-a="wa">Also tell the salon on WhatsApp</button>'+(A.me()?'<a class="nd-btn" href="account.html">Manage in My account</a>':'<button type="button" class="nd-btn" data-a="in">Sign in to manage it</button>')+'</div>');
@@ -94,21 +108,21 @@ function confirmBooking(b){
     if(a.dataset.a==="ics")download(b.id+".ics","text/calendar",A.ics(b));
     if(a.dataset.a==="wa")openWhatsApp(waLink(b.branch,msg));
     if(a.dataset.a==="in")U.signIn(()=>{refreshAccount();d.close();location.href="account.html"},{reason:"Sign in with the same mobile number to see this booking."})});
-  bk.time=null;bk.date=null;bk.step=1;["notes","bkCoupon","bkGift"].forEach(id=>{if($(id))$(id).value=""});if($("bkPass"))$("bkPass").checked=false;if($("bkPts"))$("bkPts").checked=false;renderWizard()}
+  bk.time=null;bk.date=null;bk.step=1;bk.svcs=[];bk.artist="any";["notes","bkCoupon","bkGift"].forEach(id=>{if($(id))$(id).value=""});if($("bkPass"))$("bkPass").checked=false;if($("bkPts"))$("bkPts").checked=false;renderWizard()}
 
-// Show the price in the running summary and refresh totals
+// Refresh totals with the running summary
 const _summary=renderSummary;
-renderSummary=function(){_summary();const svc=svcOf();if(svc&&bk.time!=null){const p=SalonData.priceFor(svc,currentBranch);if(p)$("bookingSummary").textContent+=" · "+money(p)}if(bk.step===4)refreshQuote()};
+renderSummary=function(){_summary();if(bk.step===3)refreshQuote()};
 
 // Full days: offer the waitlist
 const _step2=renderStep2;
 renderStep2=function(){_step2();const full=[...document.querySelectorAll("#dayStrip .daybtn:disabled")].filter(b=>/Full|No times/.test(b.textContent+b.title));
   if(full.length&&!$("wlLink")){$("dayHint").insertAdjacentHTML("beforeend",' <button type="button" class="linkbtn" id="wlLink">Day full? Join the waitlist</button>')}};
-document.addEventListener("click",e=>{if(e.target.id!=="wlLink")return;const svc=svcOf();
+document.addEventListener("click",e=>{if(e.target.id!=="wlLink")return;const svcs=svcsOf();
   const full=[...document.querySelectorAll("#dayStrip .daybtn:disabled")].filter(b=>/Full/.test(b.textContent)).map(b=>b.dataset.day);
   const d=U.dialog('<h2>Join the waitlist</h2><p class="nd-sub">If someone cancels, we message you first.</p><form class="nd-form"><label>Day<select name="date">'+full.map(x=>'<option value="'+x+'">'+E(prettyDate(x))+'</option>').join("")+'</select></label><label>Your name<input name="name" required value="'+E($("name").value)+'"></label><label>Mobile<input name="phone" type="tel" required value="'+E($("phone").value)+'"></label><button class="nd-btn gold" type="submit">Add me</button></form>');
   d.querySelector("form").addEventListener("submit",ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(ev.target));if(cleanPhone(v.phone).length<10){U.toast("Enter a 10-digit mobile number.");return}
-    A.joinWaitlist({branch:currentBranch,serviceId:bk.svc,serviceName:svc?svc.name:"",date:v.date,name:v.name,phone:cleanPhone(v.phone)});d.close();U.toast("You're on the waitlist. We'll message you if a slot opens.")})});
+    A.joinWaitlist({branch:currentBranch,serviceId:bk.svcs[0],serviceName:svcs.map(s=>s.name).join(" + "),date:v.date,name:v.name,phone:cleanPhone(v.phone)});d.close();U.toast("You're on the waitlist. We'll message you if a slot opens.")})});
 
 // ── Bag checkout: orders ──────────────────────────────────────────────────────────
 function orderInput(){const v=id=>($(id)?$(id).value.trim():"");const u=A.me();
@@ -123,7 +137,7 @@ async function orderSubmit(){const i=orderInput(),sub=orderSub();if(!sub){$("ord
   const btn=$("checkoutBtn");btn.disabled=true;let paid=false,payRef="";
   try{if(i.pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:bagLines().map(l=>l.qty+"× "+l.p.name).join(", ")});if(!r)return;paid=true;payRef=r.ref}else paid=true}
     const res=A.createOrder(Object.assign(i,{paid,payRef}));if(!res.ok){$("orderError").textContent=res.msg;return}
-    const o=res.order;bag={};store.set(BAG_KEY,bag);toggleBag(false);renderProducts();updateCart();
+    const o=res.order;codeUsed(o.coupon);bag={};store.set(BAG_KEY,bag);toggleBag(false);renderProducts();updateCart();
     const msg="Hello New Duke & Duchess ("+branchLabel(o.branch)+"), I've ordered online:\n"+o.lines.map(l=>"• "+l.qty+" × "+l.name).join("\n")+"\nRef: "+o.id;
     const d=U.dialog('<div class="nd-ok">✓</div><h2>Order placed</h2><p class="nd-sub">Ref <b>'+E(o.id)+'</b></p><dl class="nd-dl">'+o.lines.map(l=>'<div><dt>'+l.qty+' ×</dt><dd>'+E(l.name)+'</dd></div>').join("")+'<div><dt>Collect from</dt><dd>'+E(branchLabel(o.branch))+'</dd></div><div><dt>Payment</dt><dd>'+(o.total?(o.paid?"Paid "+money(o.total)+" online (demo)":money(o.total)+" when you collect"):"Nothing to pay")+'</dd></div></dl><p class="nd-sub">We\'ll message you when it\'s ready for pickup. Delivery isn\'t offered; the salon hands it over at the branch.</p><div class="nd-actions">'+(A.me()?'<a class="nd-btn" href="account.html#orders">See my orders</a>':"")+'<button type="button" class="nd-btn" data-a="wa">Tell the salon on WhatsApp</button></div>');
     d.addEventListener("click",e=>{if(e.target.closest('[data-a="wa"]'))openWhatsApp(waLink(o.branch,msg))})
@@ -179,10 +193,10 @@ function giftDialog(){const u=A.me();let amt=1000;
 // ── Called by customer.js after every render ───────────────────────────────────────
 function menuToggle(){const m=$("serviceMenu"),n=m.children.length;let w=$("menuMoreWrap");if(!w){w=document.createElement("div");w.id="menuMoreWrap";w.className="menumore";w.innerHTML='<button type="button" class="btn small" id="menuMore"></button>';m.after(w);w.querySelector("button").addEventListener("click",()=>{m.classList.toggle("lx-collapsed");menuToggle()});m.classList.add("lx-collapsed")}
   w.hidden=n<=6;$("menuMore").textContent=m.classList.contains("lx-collapsed")?"Show all "+n+" services":"Show fewer"}
-window.NDDX={bookSubmit,orderSubmit,afterRender(){decorate();menuToggle();refreshAccount();renderCarousel();renderReviews();renderPlans();refreshOrderQuote();if(bk.step===4)refreshQuote()}};
+window.NDDX={bookSubmit,orderSubmit,afterRender(){decorate();menuToggle();refreshAccount();fillCode();renderCarousel();renderReviews();renderPlans();refreshOrderQuote();if(bk.step===3)refreshQuote()}};
 $("ndTrack").addEventListener("scroll",()=>requestAnimationFrame(syncDots),{passive:true});
 
 // ── Deep links from the branch pages: ?branch=rr|nb&svc=haircut ──────────────────
-(function(){const q=new URLSearchParams(location.search),b=branchKey[q.get("branch")];decorate();NDDX.afterRender();
-  if(b){applyBranch(b);if(q.get("svc"))fillBooking(q.get("svc"));else if(location.hash){const el=document.querySelector(location.hash);if(el)setTimeout(()=>el.scrollIntoView(),150)}}})();
+(function(){const q=new URLSearchParams(location.search),b=branchKey[q.get("branch")];decorate();NDDX.afterRender();if(q.get("code"))codeFromLink(q.get("code"));
+  if(b){applyBranch(b);if(q.get("svc"))fillBooking(q.get("svc").split(","));else if(location.hash){const el=document.querySelector(location.hash);if(el)setTimeout(()=>el.scrollIntoView(),150)}}})();
 })();

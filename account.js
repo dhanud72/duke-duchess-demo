@@ -5,7 +5,6 @@ const A=NDD_API,U=NDDUI,E=SalonData.escapeHTML,$=id=>document.getElementById(id)
 const app=$("app");
 let tab=(location.hash||"#bookings").slice(1);if(!["bookings","orders","passes","profile"].includes(tab))tab="bookings";
 const bname=id=>{const s=A.catalog().services.find(x=>x.id===id);return s?s.name:id};
-const aname=id=>{const a=A.catalog().artists.find(x=>x.id===id);return a?a.name:(id==="walk-in"?"Any available":id)};
 const key={"RR Nagar":"rr","Nagarabhavi":"nb"};
 function download(name,type,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
@@ -20,9 +19,9 @@ function render(){const u=A.me();if(!u)return signedOut();
 
 // ── Bookings ──
 function bookings(){const all=A.myBookings(),t=A.today(),up=all.filter(b=>b.status==="booked"&&b.date>=t).reverse(),past=all.filter(b=>!up.includes(b));
-  const item=b=>{const c=A.canChange(b);return '<div class="nd-item"><div><b>'+E(b.serviceName||bname(b.serviceId))+'</b><small>'+E(A.fmtDate(b.date))+', '+E(clock(b.time))+' · '+E(b.branch)+' · with '+E(aname(b.artistId))+'<br>Ref '+E(b.id)+(b.total?' · '+money(b.total)+(b.paid?' paid':' at salon'):'')+'</small></div><div class="nd-actions" style="flex:0 1 auto"><span class="nd-tag '+b.status+'">'+b.status+'</span>'+
+  const item=b=>{const c=A.canChange(b);return '<div class="nd-item"><div><b>'+E(b.serviceName||bname(b.serviceId))+'</b><small>'+E(A.fmtDate(b.date))+', '+E(clock(b.time))+' · '+E(b.branch)+' · with '+E(A.staffNames(b)||"Any available")+'<br>Ref '+E(b.id)+(b.total?' · '+money(b.total)+(b.paid?' paid':' at salon'):'')+'</small></div><div class="nd-actions" style="flex:0 1 auto"><span class="nd-tag '+b.status+'">'+b.status+'</span>'+
     (b.status==="booked"?'<button class="nd-btn" data-a="ics" data-id="'+b.id+'">Calendar</button><button class="nd-btn" data-a="re" data-id="'+b.id+'"'+(c.ok?'':' disabled title="'+E(c.msg)+'"')+'>Reschedule</button><button class="nd-btn danger" data-a="cx" data-id="'+b.id+'"'+(c.ok?'':' disabled title="'+E(c.msg)+'"')+'>Cancel</button>':
-     '<a class="nd-btn" href="index.html?branch='+key[b.branch]+'&svc='+E(b.serviceId)+'#booking">Book again</a>'+(b.status==="completed"?'<button class="nd-btn" data-a="rv" data-id="'+b.id+'">Review</button>':''))+'</div></div>'};
+     '<a class="nd-btn" href="index.html?branch='+key[b.branch]+'&svc='+E(A.visitParts(b).map(p=>p.serviceId).join(","))+'#booking">Book again</a>'+(b.status==="completed"?'<button class="nd-btn" data-a="rv" data-id="'+b.id+'">Review</button>':''))+'</div></div>'};
   $("pane").innerHTML='<h2>Upcoming</h2><div class="nd-list">'+(up.length?up.map(item).join(""):'<div class="nd-panel">Nothing booked. <a href="index.html#booking">Book a visit</a>.</div>')+'</div>'+(past.length?'<h2>History</h2><div class="nd-list">'+past.map(item).join("")+'</div>':'')+
    '<p class="nd-sub" style="margin-top:14px">Changes close '+A.settings().cancelHours+' hours before a visit. See the <a href="cancellation.html">cancellation policy</a>.</p>'}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!b.dataset.id)return;const id=b.dataset.id,bk=A.allBookings().find(x=>x.id===id);if(!bk)return;
@@ -33,9 +32,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   if(b.dataset.a==="rv")U.dialog('<h2>Review this visit</h2><p class="nd-sub">Write it on the <a href="index.html?branch='+key[bk.branch]+'#reviews">website’s reviews section</a>. Your visit is marked verified when your mobile number matches.</p>')});
 
 function reschedule(bk){let date=null;const days=[];for(let i=0;i<=21;i++){const d=A.addDays(A.today(),i);const info=SalonData.dayInfo(A.catalog(),bk.branch,d);if(info.closed)continue;
-    const slots=[];for(let t=info.open;t+bk.dur<=info.close;t+=30){if(d===A.today()){const n=new Date();if(t<n.getHours()*60+n.getMinutes()+60)continue}if(A.freeSlot(bk.branch,bk.serviceId,bk.artistId,d,t,bk.dur,bk.id))slots.push(t)}
+    const slots=[];for(let t=info.open;t+bk.dur<=info.close;t+=30){if(d===A.today()){const n=new Date();if(t<n.getHours()*60+n.getMinutes()+60)continue}if(A.planMove(bk,d,t))slots.push(t)}
     if(slots.length)days.push({d,slots})}
-  const d=U.dialog('<h2>Reschedule</h2><p class="nd-sub">'+E(bk.serviceName||bname(bk.serviceId))+' with '+E(aname(bk.artistId))+'. Now: '+E(A.fmtDate(bk.date))+', '+E(clock(bk.time))+'.</p><div class="nd-chips" id="rd">'+(days.length?days.map(x=>'<button type="button" data-d="'+x.d+'" aria-pressed="false">'+E(A.fmtDate(x.d))+'</button>').join(""):"No free times in the next 3 weeks. Please call the branch.")+'</div><div class="nd-chips" id="rt" style="margin-top:14px"></div><p class="nd-err" id="re"></p>');
+  const d=U.dialog('<h2>Reschedule</h2><p class="nd-sub">'+E(bk.serviceName||bname(bk.serviceId))+' with '+E(A.staffNames(bk)||"any available")+'. Now: '+E(A.fmtDate(bk.date))+', '+E(clock(bk.time))+'.</p><div class="nd-chips" id="rd">'+(days.length?days.map(x=>'<button type="button" data-d="'+x.d+'" aria-pressed="false">'+E(A.fmtDate(x.d))+'</button>').join(""):"No free times in the next 3 weeks. Please call the branch.")+'</div><div class="nd-chips" id="rt" style="margin-top:14px"></div><p class="nd-err" id="re"></p>');
   d.querySelector("#rd").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;date=b.dataset.d;d.querySelectorAll("#rd button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
     d.querySelector("#rt").innerHTML=days.find(x=>x.d===date).slots.map(t=>'<button type="button" data-t="'+t+'" aria-pressed="false">'+E(clock(t))+'</button>').join("")});
   d.querySelector("#rt").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const r=A.rescheduleBooking(bk.id,date,+b.dataset.t,bk.artistId);if(!r.ok){d.querySelector("#re").textContent=r.msg;return}d.close();U.toast("Rescheduled to "+A.fmtDate(date)+", "+clock(+b.dataset.t)+".");render()})}

@@ -221,3 +221,33 @@ body.nd-page{background:linear-gradient(180deg,#F8F1E7,#EFE3D2) fixed;color:#3B2
 /* links on light pages */
 .nd-page a:not(.nd-btn):not(.brandmini):not(.nd-foot a):not(.nd-head a){color:#6E5440}
 .nd-page .nd-eyebrow a{color:inherit}
+
+/* 2026-12-24: several services in one visit, compact consent bar, branch-page phone layout */
+.svchint{margin:0 0 10px}#prosNote:empty{display:none}
+.visitbox{margin-top:16px;padding:14px;background:rgba(255,255,255,.65);border:1px solid rgba(160,111,73,.25);border-radius:18px;color:#3B2A20;font:14px/1.4 "DM Sans",sans-serif}
+.visithead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.visithead span{font-weight:700}
+.visitchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.visitchip{display:inline-flex;align-items:center;padding-left:12px;border:1px solid rgba(160,111,73,.25);border-radius:999px;font-size:13px;font-weight:600;background:#fff}
+.visitchip button{width:44px;height:44px;border:0;background:none;color:#6B5A4C;font-size:20px;line-height:1;cursor:pointer}
+.visitadd{min-height:44px;padding:0 14px;border:1px dashed #6B5A4C;border-radius:999px;background:none;color:#3B2A20;font:600 13px "DM Sans",sans-serif;cursor:pointer}
+.nd-consent{max-width:560px;padding:10px 14px;gap:10px;flex-wrap:nowrap}.nd-consent p{flex:1 1 auto}.nd-consent div{flex-wrap:nowrap;flex:none}.nd-consent .nd-btn{padding:0 14px;min-height:44px}
+@media(max-width:480px){.nd-consent{flex-wrap:wrap}.nd-consent p{flex:1 1 100%}.nd-consent div{width:100%}.nd-consent .nd-btn{flex:1}}
+.nd-team img{display:block;margin:0 auto 10px}
+@media(max-width:760px){.nd-hero img{max-height:none}.nd-head nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.nd-head nav::-webkit-scrollbar{display:none}.nd-head nav a{flex:none;white-space:nowrap}}
+.nd-page .nd-consent a{color:#EADBC8!important}
+@media(max-width:760px){.nd-hero>div{background:rgba(255,255,255,.84)}}
+.nd-form label.nd-check{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:0 12px;letter-spacing:0;text-transform:none;font-size:14px}.nd-form label.nd-check input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+/* booking first: three steps, shorter phone layout, Next always in reach */
+#wizSteps{grid-template-columns:repeat(3,1fr)}#wizSteps span{display:inline}#svcGrid{max-height:none;overflow:visible}.timelabel{margin-top:20px!important}
+.againbtn{display:flex;flex-direction:column;gap:3px;width:100%;margin:0 0 14px;padding:12px 16px;min-height:56px;text-align:left;background:rgba(255,255,255,.65);border:1px solid #6B5A4C;border-radius:18px;color:#3B2A20;font:15px/1.35 "DM Sans",sans-serif}.againbtn small{color:#6B5A4C;font-size:12px}
+.bkmore{border:1px solid rgba(160,111,73,.25);border-radius:18px;padding:0 14px;background:rgba(255,255,255,.65)}.bkmore summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:#3B2A20}.bkmore summary:before{content:"+";margin-right:10px;font-size:18px}.bkmore[open] summary:before{content:"−"}.bkmore>div{margin-bottom:12px}
+@media(max-width:700px){.bookingcopy>p:not(.bookstatus),.bookingcopy .perks,#bookingForm .wiztop h3{display:none}#wizSteps span{font-size:11px;letter-spacing:.02em}
+ #bookingForm.picked .wizfoot{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6}}
+.daystrip .daybtn.sel b,.daystrip .daybtn.sel small{color:inherit!important}
+@media(max-width:700px){#wizSteps span{font-size:10.5px;letter-spacing:0;white-space:nowrap}#wizSteps button{gap:5px}.bookingcopy .bookstatus{margin-top:14px}}
+.aboutact{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.installcard li b{color:inherit!important}.acctname{white-space:nowrap}.location .nd-map{margin-bottom:12px}
+@media(min-width:901px) and (max-width:1100px){header.nav .navlinks{gap:12px}header.nav .navlinks a{letter-spacing:.06em}.acct .acctname{display:none}}
+@media(min-width:901px) and (max-width:1500px){header.nav .navlinks{gap:16px}header.nav .navlinks a{font-size:12.5px;letter-spacing:.04em}header.nav .brand{font-size:22px}header.nav .navright{gap:8px}header.nav .navright .btn{padding-left:16px;padding-right:16px;white-space:nowrap}}
+@media(min-width:901px) and (max-width:1150px){header.nav .insta,.acct .acctname{display:none!important}header.nav .navlinks{gap:12px}header.nav .brand{font-size:19px}}
+@media(min-width:901px) and (max-width:1500px){header.nav .insta{display:none!important}header.nav .brand{font-size:21px!important}header.nav .navlinks a{font-size:12.5px!important;letter-spacing:.04em!important}}
+@media(min-width:901px) and (max-width:1150px){header.nav .brand{font-size:18px!important}}
