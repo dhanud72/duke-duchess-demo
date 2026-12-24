@@ -18,12 +18,13 @@ function decorate(){if(decorated)return;decorated=true;
   const v4=document.querySelector('.wizview[data-view="3"]');
   v4.insertAdjacentHTML("beforeend",'<div class="bkcheck" id="bkCheck"></div><div class="nd-extra" id="bkExtra">'+
    '<div class="nd-promo"><input id="bkCoupon" placeholder="Discount code" aria-label="Discount code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApply">Apply</button></div>'+
-   '<details class="bkmore" id="bkMore"><summary>More options: pay online, note, email copy, gift card</summary><div class="field full"><label for="bkEmail">Email <span class="optional">(for your confirmation)</span></label><input id="bkEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="nd-promo"><input id="bkGift" placeholder="Gift card code" aria-label="Gift card code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApplyG">Apply</button></div></details>'+
+   '<details class="bkmore" id="bkMore"><summary>More options: pay online, note, email copy, gift card, pass</summary><div class="field full"><label for="bkEmail">Email <span class="optional">(for your confirmation)</span></label><input id="bkEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="nd-promo"><input id="bkGift" placeholder="Gift card code" aria-label="Gift card code" autocapitalize="characters"><button type="button" class="nd-btn" id="bkApplyG">Apply</button></div></details>'+
    '<label class="nd-check" id="bkPassRow" hidden><input type="checkbox" id="bkPass"> <span>Use my pass <small id="bkPassLeft"></small></span></label>'+
    '<label class="nd-check" id="bkPtsRow" hidden><input type="checkbox" id="bkPts"> <span>Use my <b id="bkPtsN"></b> loyalty points</span></label>'+
+   '<p class="nd-passask" id="bkPassAsk">Have a pass? <button type="button" class="linkbtn" data-signin>Sign in to use it</button></p>'+
    '<fieldset class="nd-pay" id="bkPay"><legend>Payment</legend><label><input type="radio" name="bkpay" value="salon" checked> Pay at the salon</label><label><input type="radio" name="bkpay" value="online"> Pay now online</label></fieldset>'+
    '<div class="nd-quote" id="bkQuote" aria-live="polite"></div></div>');
-  $("bkMore").querySelector("summary").after($("bkPay"),$("notes").closest(".field"));
+  $("bkMore").querySelector("summary").after($("bkPay"),$("notes").closest(".field"));$("bkMore").append($("bkPassAsk"));
   const ex=$("bkExtra");ex.addEventListener("input",refreshQuote);ex.addEventListener("change",refreshQuote);$("bkApply").addEventListener("click",refreshQuote);$("bkApplyG").addEventListener("click",refreshQuote);
   // bag checkout extras
   const cb=$("checkB");cb.querySelector(".carttotal.small").hidden=true;
@@ -66,21 +67,28 @@ function quoteHTML(sub,q,payNote,lbl,lines){if(!sub)return '<p>The price is conf
   const row=(l,v,neg)=>'<div><span>'+l+'</span><b>'+(neg?"−":"")+money(v)+'</b></div>';
   return (lines&&lines.length>1?lines.map(l=>l.p?row(E(l.n),l.p):'<div><span>'+E(l.n)+'</span><b>At salon</b></div>').join(""):row(lbl||"Service",sub))+(q.member?row("Pass session",q.member,true):"")+(q.couponDiscount?row("Offer "+q.coupon,q.couponDiscount,true):"")+(q.points?row("Loyalty points",q.points,true):"")+(q.gift?row("Gift card",q.gift,true):"")+
     '<div class="tot"><span>'+(payNote||"To pay")+'</span><b>'+money(q.total)+'</b></div>'+q.msgs.filter(Boolean).map(m=>'<p class="nd-msg">'+E(m)+'</p>').join("")}
+// The total on the screen is the total that is charged. If it has to change (a used code, a new price), the customer sees that first.
+const shown={book:null,order:null};
+function moved(kind,total,refresh){if(shown[kind]===total)return "";refresh();return "The total is now "+money(total)+". Please check it, then press the button again."}
+const PAIDBUT=" Your payment was not used and goes back to you in 5–7 working days.";
 function refreshQuote(){const svcs=svcsOf();if(!$("bkQuote")||!svcs.length||bk.step!==3)return;const u=A.me(),i=bookInput();
-  const pass=u||i.phone?A.passFor({userId:u&&u.id,phone:i.phone},i.serviceIds,i.branch):null,mem=pass&&pass.membership;$("bkPassRow").hidden=!mem;if(mem)$("bkPassLeft").textContent="("+(svcs.length>1?"for "+pass.service.name+", ":"")+mem.remaining+" session"+(mem.remaining===1?"":"s")+" left)";
+  $("bkPassAsk").hidden=!!u;const pass=u?A.passFor({userId:u&&u.id,phone:i.phone},i.serviceIds,i.branch):null,mem=pass&&pass.membership;$("bkPassRow").hidden=!mem;if(mem)$("bkPassLeft").textContent="("+(svcs.length>1?"for "+pass.service.name+", ":"")+mem.remaining+" session"+(mem.remaining===1?"":"s")+" left)";
   const pts=u?u.points:0,pmin=A.settings().pointsMin;$("bkPtsRow").hidden=!(u&&pts>=pmin);$("bkPtsN").textContent=pts;
   if($("notes").value&&!$("bkMore").dataset.seen){$("bkMore").open=true;$("bkMore").dataset.seen="1"}
-  const {sub,q}=quoteBooking(bookInput());$("bkPay").hidden=!sub;
+  const {sub,q}=quoteBooking(bookInput());$("bkPay").hidden=!sub;shown.book=q.total;
   $("bkQuote").innerHTML=quoteHTML(sub,q,document.querySelector('input[name="bkpay"]:checked').value==="online"?"To pay now":"To pay at the salon","Service",svcs.map(s=>({n:s.name,p:SalonData.priceFor(s,currentBranch)||0})))}
 
 async function bookSubmit(){
   const btn=$("wizSubmit"),i=bookInput(),{sub,svcs,q}=quoteBooking(i);if(!svcs.length)return;
   let paid=false,payRef="",pay=i.pay;if(!sub)pay="salon";
+  const err=m=>{$("formError").textContent=m},mv=moved("book",q.total,refreshQuote);if(mv)return err(mv);
+  // Everything is checked before the customer is asked to pay.
+  const chk=A.checkBooking(Object.assign({},i,{pay,expect:q.total}));if(!chk.ok){if(!chk.price&&!/^Please type/.test(chk.msg)){bk.time=null;bk.step=2;renderWizard()}return err(chk.msg)}
   btn.disabled=true;
   try{
-    if(pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:svcs.map(s=>s.name).join(" + ")+" · "+prettyDate(i.date)+", "+clock(i.time)});if(!r){return}paid=true;payRef=r.ref}else paid=true}
-    const res=A.createBooking(Object.assign(i,{pay,paid,payRef}));
-    if(!res.ok){bk.time=null;bk.step=2;renderWizard();$("formError").textContent=res.msg;return}
+    if(pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:svcs.map(s=>s.name).join(" + ")+" · "+prettyDate(i.date)+", "+clock(i.time)});if(!r||!r.ok)return;paid=true;payRef=r.ref}else paid=true}
+    const res=A.createBooking(Object.assign(i,{pay,paid,payRef,expect:q.total}));
+    if(!res.ok){bk.time=null;bk.step=2;renderWizard();err(res.msg+(payRef?PAIDBUT:""));return}
     codeUsed(res.booking.coupon);confirmBooking(res.booking);
   }finally{btn.disabled=false}}
 
@@ -121,16 +129,18 @@ function orderInput(){const v=id=>($(id)?$(id).value.trim():"");const u=A.me();
     points:$("ordPts")&&$("ordPts").checked&&u?u.points:0,pay:(document.querySelector('input[name="ordpay"]:checked')||{}).value||"salon"}}
 function orderSub(){return bagLines().reduce((n,l)=>n+(l.p.amount||0)*l.qty,0)}
 function refreshOrderQuote(){if(!$("ordQuote"))return;const u=A.me(),i=orderInput(),sub=orderSub();$("ordPtsRow").hidden=!(u&&u.points>=A.settings().pointsMin);$("ordPtsN").textContent=u?u.points:0;
-  const q=A.quote({kind:"order",subtotal:sub,coupon:i.coupon,points:i.points,giftCode:i.giftCode,phone:i.phone,userId:u&&u.id});
+  const q=A.quote({kind:"order",subtotal:sub,coupon:i.coupon,points:i.points,giftCode:i.giftCode,phone:i.phone,userId:u&&u.id});shown.order=q.total;
   $("ordQuote").innerHTML=sub?quoteHTML(sub,q,i.pay==="online"?"To pay now":"To pay when you collect","Items"):'<p>Prices are confirmed at the salon.</p>'+(bagLines().some(l=>!l.p.amount)?"":"")}
 async function orderSubmit(){const i=orderInput(),sub=orderSub();if(!sub){$("orderError").textContent="Items without a price can't be ordered online. Ask the salon.";return}
   const q=A.quote({kind:"order",subtotal:sub,coupon:i.coupon,points:i.points,giftCode:i.giftCode,phone:i.phone,userId:(A.me()||{}).id});
+  const err=m=>{$("orderError").textContent=m},mv=moved("order",q.total,refreshOrderQuote);if(mv)return err(mv);
+  const chk=A.checkOrder(Object.assign({},i,{expect:q.total}));if(!chk.ok)return err(chk.msg);
   const btn=$("checkoutBtn");btn.disabled=true;let paid=false,payRef="";
-  try{if(i.pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:bagLines().map(l=>l.qty+"× "+l.p.name).join(", ")});if(!r)return;paid=true;payRef=r.ref}else paid=true}
-    const res=A.createOrder(Object.assign(i,{paid,payRef}));if(!res.ok){$("orderError").textContent=res.msg;return}
+  try{if(i.pay==="online"){if(q.total>0){const r=await U.pay({amount:q.total,label:bagLines().map(l=>l.qty+"× "+l.p.name).join(", ")});if(!r||!r.ok)return;paid=true;payRef=r.ref}else paid=true}
+    const res=A.createOrder(Object.assign(i,{paid,payRef,expect:q.total}));if(!res.ok)return err(res.msg+(payRef?PAIDBUT:""));
     const o=res.order;codeUsed(o.coupon);bag={};store.set(BAG_KEY,bag);toggleBag(false);renderProducts();updateCart();
     const msg="Hello New Duke & Duchess ("+branchLabel(o.branch)+"), I've ordered online:\n"+o.lines.map(l=>"• "+l.qty+" × "+l.name).join("\n")+"\nRef: "+o.id;
-    const d=U.dialog('<div class="nd-ok">✓</div><h2>Order placed</h2><p class="nd-sub">Booking number <b>'+E(o.id)+'</b></p><dl class="nd-dl">'+o.lines.map(l=>'<div><dt>'+l.qty+' ×</dt><dd>'+E(l.name)+'</dd></div>').join("")+'<div><dt>Collect from</dt><dd>'+E(branchLabel(o.branch))+'</dd></div><div><dt>Payment</dt><dd>'+(o.total?(o.paid?"Paid "+money(o.total)+" online":money(o.total)+" when you collect"):"Nothing to pay")+'</dd></div></dl><p class="nd-sub">We tell you when it is ready. Then come and collect it. We don\'t deliver.</p><div class="nd-actions">'+(A.me()?'<a class="nd-btn" href="account.html#orders">See my orders</a>':"")+'<button type="button" class="nd-btn" data-a="wa">Tell the salon on WhatsApp</button></div>');
+    const d=U.dialog('<div class="nd-ok">✓</div><h2>Order placed</h2><p class="nd-sub">Order number <b>'+E(o.id)+'</b></p><dl class="nd-dl">'+o.lines.map(l=>'<div><dt>'+l.qty+' ×</dt><dd>'+E(l.name)+'</dd></div>').join("")+'<div><dt>Collect from</dt><dd>'+E(branchLabel(o.branch))+'</dd></div><div><dt>Payment</dt><dd>'+(o.total?(o.paid?"Paid "+money(o.total)+" online":money(o.total)+" when you collect"):"Nothing to pay")+'</dd></div></dl><p class="nd-sub">We tell you when it is ready. Then come and collect it. We don\'t deliver.</p><div class="nd-actions">'+(A.me()?'<a class="nd-btn" href="account.html#orders">See my orders</a>':"")+'<button type="button" class="nd-btn" data-a="wa">Tell the salon on WhatsApp</button></div>');
     d.addEventListener("click",e=>{if(e.target.closest('[data-a="wa"]'))openWhatsApp(waLink(o.branch,msg))})
   }finally{btn.disabled=false}}
 const _toggleBag=toggleBag;toggleBag=function(open){_toggleBag(open);if(open){refreshAccount();refreshOrderQuote()}};
@@ -157,14 +167,14 @@ function renderPlans(){
   $("planGrid").innerHTML=A.plans().map(p=>{const i=A.planInfo(p,currentBranch);return '<article class="nd-card"><h3>'+E(p.name)+(p.sample?' <small class="egtag">Example</small>':'')+'</h3><p>'+E(i.what)+(i.save?' <b>'+E(i.save)+'</b>':'')+'</p><div class="nd-priceline"><b>'+money(p.price)+'</b><span>use within '+Math.round(p.validDays/30)+' months</span></div><button type="button" class="btn small" data-plan="'+E(p.id)+'">See this pass</button></article>'}).join("");
   const u=A.me(),st=A.settings(),back=st.pointsPerHundred*st.pointValue;
   $("loyaltyCard").innerHTML='<h3>Loyalty points</h3><p>Get '+money(back)+' back in points for every ₹100 you spend. Use points for up to '+st.maxPointsPct+'% of a bill.</p>'+
-   (u?'<div class="nd-priceline"><b>'+u.points+' points</b><span>= '+money(u.points*st.pointValue)+'</span></div><p>Your referral code: <b class="nd-code">'+E(u.ref)+'</b>. A friend who joins with it gets '+money(st.referralBonus)+' of points, and so do you.</p>':'<button type="button" class="btn small" data-signin>Sign in to collect points</button>')}
+   (u?'<div class="nd-priceline"><b>'+u.points+' points</b><span>= '+money(u.points*st.pointValue)+'</span></div>':'<button type="button" class="btn small" data-signin>Sign in to collect points</button>')}
 document.addEventListener("click",async e=>{
   if(e.target.closest("[data-signin]")){U.signIn(()=>{refreshAccount();renderPlans()});return}
   const pb=e.target.closest("[data-plan]");if(pb){const p=A.plans().find(x=>x.id===pb.dataset.plan),i=A.planInfo(p,currentBranch),u=A.me(),me=store.get(ME_KEY,{});
-    const d=U.dialog('<h2>'+E(p.name)+'</h2><p class="nd-sub">'+E(i.what)+' '+E(i.save)+'</p><ol class="passhow"><li>Pay '+money(p.price)+' once.</li><li>Book with the same mobile number and tick “Use my pass”.</li><li>Use all '+p.sessions+' visits within '+Math.round(p.validDays/30)+' months, at either salon.</li></ol><form class="nd-form"><label>Your name<input name="name" required value="'+E(u&&u.name||me.name||"")+'"></label><label>Mobile number<input name="phone" type="tel" inputmode="tel" required placeholder="10-digit mobile number" value="'+E(u&&u.phone||me.phone||"")+'"></label><p class="nd-err" aria-live="polite"></p><button class="nd-btn gold" type="submit">Buy for '+money(p.price)+'</button></form>');
+    const d=U.dialog('<h2>'+E(p.name)+'</h2><p class="nd-sub">'+E(i.what)+' '+E(i.save)+'</p><ol class="passhow"><li>Pay '+money(p.price)+' once.</li><li>When you book, sign in with the same mobile number and tick “Use my pass”.</li><li>Use all '+p.sessions+' visits within '+Math.round(p.validDays/30)+' months, at either salon.</li></ol><form class="nd-form"><label>Your name<input name="name" required value="'+E(u&&u.name||me.name||"")+'"></label><label>Mobile number<input name="phone" type="tel" inputmode="tel" required placeholder="10-digit mobile number" value="'+E(u&&u.phone||me.phone||"")+'"></label><p class="nd-err" aria-live="polite"></p><button class="nd-btn gold" type="submit">Buy for '+money(p.price)+'</button></form>');
     d.querySelector("form").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.target.elements,phone=cleanPhone(f.phone.value);if(!f.name.value.trim()||!phone){d.querySelector(".nd-err").textContent=phone?"Please type your name.":"Please type your 10-digit mobile number.";return}d.close();
-      const r=await U.pay({amount:p.price,label:p.name+" · "+p.sessions+" visits"});if(!r)return;const m=A.buyPlan(p.id,{userId:u&&u.id,phone,name:f.name.value.trim()});store.set(ME_KEY,{name:f.name.value.trim(),phone});
-      if(m.ok){$("phone").value=phone;$("name").value=f.name.value.trim();U.dialog('<div class="nd-ok">✓</div><h2>Your pass is ready</h2><p class="nd-sub">'+E(p.name)+': '+p.sessions+' visits, use them before '+E(A.fmtDate(m.membership.expires))+'. When you book with '+E(phone)+', tick “Use my pass”.</p><div class="nd-actions"><a class="nd-btn gold" href="#booking" onclick="this.closest(\'dialog\').close()">Book a visit</a></div>')}});return}
+      const r=await U.pay({amount:p.price,label:p.name+" · "+p.sessions+" visits"});if(!r)return;const m=A.buyPlan(p.id,{userId:u&&u.id,phone,name:f.name.value.trim()});if(!m.ok){U.toast(m.msg+PAIDBUT);return}store.set(ME_KEY,{name:f.name.value.trim(),phone});
+      if(m.ok){$("phone").value=phone;$("name").value=f.name.value.trim();U.dialog('<div class="nd-ok">✓</div><h2>Your pass is ready</h2><p class="nd-sub">'+E(p.name)+': '+p.sessions+' visits, use them before '+E(A.fmtDate(m.membership.expires))+'. Sign in with '+E(phone)+' when you book, then tick “Use my pass”.</p><div class="nd-actions"><a class="nd-btn gold" href="#booking" onclick="this.closest(\'dialog\').close()">Book a visit</a></div>')}});return}
   if(e.target.closest("#giftBuy"))giftDialog()});
 function giftDialog(){const u=A.me();let amt=1000;
   const d=U.dialog('<h2>Give a gift card</h2><p class="nd-sub">For any service or product, at either salon. You get a code to share.</p><form class="nd-form"><div class="nd-chips" id="gAmt">'+[500,1000,2000,5000].map(n=>'<button type="button" data-v="'+n+'" aria-pressed="'+(n===1000)+'">'+money(n)+'</button>').join("")+'</div><label>Other amount (₹100 – ₹20,000)<input name="custom" type="number" min="100" max="20000" step="50" inputmode="numeric"></label><label>For<input name="recipient" placeholder="Friend\'s name"></label><label>Message <span class="nd-opt">(optional)</span><input name="message" maxlength="120" placeholder="Happy birthday!"></label><label>Your name<input name="buyer" required value="'+E(u?u.name:"")+'"></label><label>Your mobile<input name="phone" type="tel" required value="'+E(u?u.phone:"")+'"></label><label>Your email <span class="nd-opt">(optional)</span><input name="email" type="email" value="'+E(u?u.email:"")+'"></label><p class="nd-err"></p><button class="nd-btn gold" type="submit">Continue to payment</button></form>');
@@ -173,9 +183,9 @@ function giftDialog(){const u=A.me();let amt=1000;
   d.querySelector("form").addEventListener("submit",async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(ev.target));if(!(amt>=100&&amt<=20000)){d.querySelector(".nd-err").textContent="Choose an amount between ₹100 and ₹20,000.";return}
     if(!cleanPhone(v.phone)){d.querySelector(".nd-err").textContent="Please type your 10-digit mobile number.";return}
     d.close();const r=await U.pay({amount:amt,label:"Gift card for "+(v.recipient||"a friend")});if(!r)return;
-    const g=A.buyGiftCard({amount:amt,buyer:v.buyer,recipient:v.recipient,message:v.message,phone:v.phone,email:v.email});if(!g.ok){U.toast(g.msg);return}
+    const g=A.buyGiftCard({amount:amt,buyer:v.buyer,recipient:v.recipient,message:v.message,phone:v.phone,email:v.email});if(!g.ok){U.toast(g.msg+PAIDBUT);return}
     const share="https://wa.me/?text="+encodeURIComponent("A gift for you from New Duke & Duchess: "+money(amt)+". Code "+g.card.code+". "+(v.message||"")+" Use it when you book or order.");
-    U.dialog('<div class="nd-ok">✓</div><h2>Gift card ready</h2><p class="nd-code big">'+E(g.card.code)+'</p><p class="nd-sub">'+money(amt)+(v.recipient?" for "+E(v.recipient):"")+'. Share this code. It works when booking or ordering.</p><div class="nd-actions"><a class="nd-btn gold" target="_blank" rel="noopener noreferrer" href="'+share+'">Share on WhatsApp</a></div>')})}
+    U.dialog('<div class="nd-ok">✓</div><h2>Gift card ready</h2><p class="nd-code big">'+E(g.card.code)+'</p><p class="nd-sub">'+money(amt)+(v.recipient?" for "+E(v.recipient):"")+'. Works for 12 months. Anyone with this code can spend it, so share it only with them.</p><div class="nd-actions"><a class="nd-btn gold" target="_blank" rel="noopener noreferrer" href="'+share+'">Share on WhatsApp</a></div>')})}
 
 // ── Called by customer.js after every render ───────────────────────────────────────
 window.NDDX={bookSubmit,orderSubmit,afterRender(){decorate();refreshAccount();fillCode();renderCarousel();renderReviews();renderPlans();refreshOrderQuote();if(bk.step===3)refreshQuote()}};

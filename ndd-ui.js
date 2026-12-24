@@ -18,15 +18,14 @@ UI.dialog=function(html,opts){opts=opts||{};const d=document.createElement("dial
 
 // ── Sign-in: demo Google (name + email) or mobile OTP ───────────────────────────
 UI.signIn=function(done,opts){opts=opts||{};
-  const more='<details class="nd-ref"><summary>I have a friend\'s code</summary><label>Friend\'s code<input name="ref" placeholder="ND-XXXX"></label></details>';
   const d=UI.dialog('<h2>Sign in</h2><p class="nd-sub">'+H(opts.reason||"See your visits, orders, passes and points in one place. You can book without signing in.")+'</p>'+
     '<div class="nd-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="p">Mobile number</button><button type="button" role="tab" aria-selected="false" data-t="g">Google</button></div>'+
     '<form class="nd-form" data-f="p"><label>Your name<input name="name" autocomplete="name" required></label><label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile number"></label>'+
-    '<label>Code<input name="otp" inputmode="numeric" maxlength="6" required></label><p class="nd-sub">This is a preview, so no SMS is sent. Type '+A.DEMO_OTP+'.</p>'+more+'<p class="nd-err" aria-live="polite"></p><button class="nd-btn gold" type="submit">Sign in</button></form>'+
-    '<form class="nd-form" data-f="g" hidden><label>Your name<input name="name" autocomplete="name" required></label><label>Google email<input name="email" type="email" autocomplete="email" required></label><p class="nd-sub">This is a preview, so Google is not contacted.</p>'+more+'<p class="nd-err" aria-live="polite"></p><button class="nd-btn gold" type="submit">Continue with Google</button></form>');
+    '<label>Code<input name="otp" inputmode="numeric" maxlength="6" required></label><p class="nd-sub">This is a preview, so no SMS is sent. Type '+A.DEMO_OTP+'.</p><p class="nd-err" aria-live="polite"></p><button class="nd-btn gold" type="submit">Sign in</button></form>'+
+    '<form class="nd-form" data-f="g" hidden><label>Your name<input name="name" autocomplete="name" required></label><label>Google email<input name="email" type="email" autocomplete="email" required></label><p class="nd-sub">This is a preview, so Google is not contacted.</p><p class="nd-err" aria-live="polite"></p><button class="nd-btn gold" type="submit">Continue with Google</button></form>');
   d.querySelectorAll(".nd-tabs button").forEach(b=>b.addEventListener("click",()=>{d.querySelectorAll(".nd-tabs button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));d.querySelectorAll("form").forEach(f=>f.hidden=f.dataset.f!==b.dataset.t)}));
   d.querySelectorAll("form").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));
-    const r=A.signIn(f.dataset.f==="g"?{provider:"google",name:v.name,email:v.email,refCode:v.ref}:{provider:"phone",name:v.name,phone:v.phone,otp:v.otp,refCode:v.ref});
+    const r=A.signIn(f.dataset.f==="g"?{provider:"google",name:v.name,email:v.email}:{provider:"phone",name:v.name,phone:v.phone,otp:v.otp});
     if(!r.ok){f.querySelector(".nd-err").textContent=r.msg;return}
     d.close();UI.toast(r.isNew?"Welcome, "+(r.user.name||"there")+"! You're signed in.":"Welcome back, "+(r.user.name||"")+".");if(done)done(r.user)}));
   return d};

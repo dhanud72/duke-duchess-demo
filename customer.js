@@ -241,7 +241,9 @@ tabs.forEach(t=>{tabWatch.observe($(t.dataset.tab));t.addEventListener("click",e
 const seen=new Set();const watch=new IntersectionObserver(es=>{es.forEach(x=>x.isIntersecting?seen.add(x.target.id):seen.delete(x.target.id));$("bookFab").classList.toggle("show",!seen.size)});watch.observe($("branchDialog"));watch.observe($("booking"));
 
 const me=store.get(ME_KEY,{});$("name").value=me.name||"";$("phone").value=me.phone||"";
-window.addEventListener("salon-data-changed",render);window.addEventListener("ndd-demo-changed",()=>{clearTimeout(window.__nddT);window.__nddT=setTimeout(render,60)});
+window.addEventListener("salon-data-changed",render);window.addEventListener("ndd-demo-changed",()=>{clearTimeout(window.__nddT);window.__nddT=setTimeout(()=>{
+  // Something changed elsewhere: redraw, but keep the message on screen, and say so if the chosen time has just gone.
+  const m=$("formError").textContent,had=bk.time!=null;render();$("formError").textContent=m||(had&&bk.time==null?"Sorry, that time was just taken. Please pick another.":"")},60)});
 // A refresh keeps what was already chosen.
 try{const w=JSON.parse(sessionStorage.getItem(WIZ_KEY)||"null");if(w&&w.b===(storedBranch()||"RR Nagar")&&!new URLSearchParams(location.search).get("svc"))Object.assign(bk,{step:w.step,svcs:w.svcs,artist:w.artist,date:w.date,time:w.time})}catch(e){}
 applyBranch(BRANCHES[storedBranch()]?storedBranch():"RR Nagar",!!BRANCHES[storedBranch()]);

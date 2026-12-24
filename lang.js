@@ -159,7 +159,21 @@ var W=[
 ["Ends curved out","ತುದಿ ಹೊರಕ್ಕೆ","सिरे बाहर की ओर"],
 ["5 + 1 sittings","5 + 1 ಸಿಟ್ಟಿಂಗ್","5 + 1 सिटिंग"],
 ["The price is for one foil. We count the foils with you before we start.","ಇದು ಒಂದು ಫಾಯಿಲ್‌ನ ಬೆಲೆ. ಶುರು ಮಾಡುವ ಮೊದಲು ಎಣಿಸುತ್ತೇವೆ.","यह एक फॉयल का दाम है। शुरू करने से पहले गिनेंगे।"],
-["The nail art price is for one finger.","ನೇಲ್ ಆರ್ಟ್ ಬೆಲೆ ಒಂದು ಬೆರಳಿಗೆ.","नेल आर्ट का दाम एक उँगली का है।"]
+["The nail art price is for one finger.","ನೇಲ್ ಆರ್ಟ್ ಬೆಲೆ ಒಂದು ಬೆರಳಿಗೆ.","नेल आर्ट का दाम एक उँगली का है।"],
+["Sorry, that time was just taken. Please pick another.","ಕ್ಷಮಿಸಿ, ಆ ಸಮಯ ಈಗಷ್ಟೇ ಬುಕ್ ಆಯಿತು. ಬೇರೆ ಸಮಯ ಆಯ್ಕೆ ಮಾಡಿ.","माफ़ करें, वह समय अभी बुक हो गया। दूसरा समय चुनें।"],
+["Have a pass?","ಪಾಸ್ ಇದೆಯೇ?","पास है?"],
+["Sign in to use it","ಬಳಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ","इस्तेमाल के लिए साइन इन करें"],
+["More options: pay online, note, email copy, gift card, pass","ಇನ್ನಷ್ಟು: ಆನ್‌ಲೈನ್ ಪಾವತಿ, ಟಿಪ್ಪಣಿ, ಇಮೇಲ್, ಗಿಫ್ಟ್ ಕಾರ್ಡ್, ಪಾಸ್","और विकल्प: ऑनलाइन भुगतान, नोट, ईमेल, गिफ्ट कार्ड, पास"],
+["Remove my details from this phone","ಈ ಫೋನ್‌ನಿಂದ ನನ್ನ ವಿವರ ತೆಗೆಯಿರಿ","इस फ़ोन से मेरी जानकारी हटाएँ"],
+["Your details are removed from this phone.","ಈ ಫೋನ್‌ನಿಂದ ನಿಮ್ಮ ವಿವರ ತೆಗೆಯಲಾಗಿದೆ.","इस फ़ोन से आपकी जानकारी हटा दी गई है।"],
+["That time has passed. Please pick another.","ಆ ಸಮಯ ಮುಗಿದಿದೆ. ಬೇರೆ ಸಮಯ ಆಯ್ಕೆ ಮಾಡಿ.","वह समय निकल चुका है। दूसरा समय चुनें।"],
+["Order number","ಆರ್ಡರ್ ಸಂಖ್ಯೆ","ऑर्डर नंबर"],
+["That code isn't valid.","ಈ ಕೋಡ್ ಸರಿಯಿಲ್ಲ.","यह कोड सही नहीं है।"],
+["That code has expired.","ಈ ಕೋಡ್ ಅವಧಿ ಮುಗಿದಿದೆ.","इस कोड की तारीख निकल चुकी है।"],
+["That code has been fully used.","ಈ ಕೋಡ್ ಬಳಕೆ ಮುಗಿದಿದೆ.","यह कोड पूरा इस्तेमाल हो चुका है।"],
+["You can't use your own code.","ನಿಮ್ಮದೇ ಕೋಡ್ ಬಳಸಲು ಆಗುವುದಿಲ್ಲ.","आप अपना ही कोड इस्तेमाल नहीं कर सकते।"],
+["Gift card not found or empty.","ಗಿಫ್ಟ್ ಕಾರ್ಡ್ ಸಿಗಲಿಲ್ಲ ಅಥವಾ ಖಾಲಿಯಾಗಿದೆ.","गिफ्ट कार्ड नहीं मिला या खाली है।"],
+["This could not be saved. Nothing was booked or charged. Please call the salon.","ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ಏನೂ ಬುಕ್ ಆಗಿಲ್ಲ, ಹಣ ಕಡಿತವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಕರೆ ಮಾಡಿ.","सेव नहीं हो पाया। कुछ बुक नहीं हुआ और पैसे नहीं कटे। कृपया कॉल करें।"]
 ];
 var P={"For example, Dhanu":["ಉದಾಹರಣೆಗೆ, ಧನು","जैसे, धनु"],"10-digit mobile number":["10 ಅಂಕಿಯ ಸಂಖ್ಯೆ","10 अंकों का नंबर"]};
 var i=lang==="kn"?1:2,D={};W.forEach(function(w){D[w[0]]=w[i]});
@@ -188,7 +202,11 @@ var R=[
  [/^(₹[\d,]+) at the salon$/,K?"$1 ಸಲೂನ್‌ನಲ್ಲಿ":"$1 सैलून में"],
  [/^· (₹[\d,]+) to pay at the salon$/,K?"· $1 ಸಲೂನ್‌ನಲ್ಲಿ":"· $1 सैलून में"],
  [/^Please come on time and tell us your name\. You can change or cancel free up to (\d+) hours before\.$/,K?"ದಯವಿಟ್ಟು ಸಮಯಕ್ಕೆ ಬಂದು ನಿಮ್ಮ ಹೆಸರು ಹೇಳಿ. $1 ಗಂಟೆ ಮುಂಚೆಯವರೆಗೆ ಉಚಿತವಾಗಿ ಬದಲಿಸಬಹುದು ಅಥವಾ ರದ್ದು ಮಾಡಬಹುದು.":"कृपया समय पर आएँ और अपना नाम बताएँ। $1 घंटे पहले तक मुफ़्त में बदल या रद्द कर सकते हैं।"],
- [/^Please come on time and tell us your name\. To cancel, use the button below in the next (\d+) minutes\. After that, call us\.$/,K?"ದಯವಿಟ್ಟು ಸಮಯಕ್ಕೆ ಬಂದು ನಿಮ್ಮ ಹೆಸರು ಹೇಳಿ. ರದ್ದು ಮಾಡಲು ಮುಂದಿನ $1 ನಿಮಿಷದಲ್ಲಿ ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. ನಂತರ ಕರೆ ಮಾಡಿ.":"कृपया समय पर आएँ और अपना नाम बताएँ। रद्द करने के लिए अगले $1 मिनट में नीचे का बटन दबाएँ। उसके बाद कॉल करें।"]
+ [/^Please come on time and tell us your name\. To cancel, use the button below in the next (\d+) minutes\. After that, call us\.$/,K?"ದಯವಿಟ್ಟು ಸಮಯಕ್ಕೆ ಬಂದು ನಿಮ್ಮ ಹೆಸರು ಹೇಳಿ. ರದ್ದು ಮಾಡಲು ಮುಂದಿನ $1 ನಿಮಿಷದಲ್ಲಿ ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. ನಂತರ ಕರೆ ಮಾಡಿ.":"कृपया समय पर आएँ और अपना नाम बताएँ। रद्द करने के लिए अगले $1 मिनट में नीचे का बटन दबाएँ। उसके बाद कॉल करें।"],
+ [/^The total is now (₹[\d,]+)\. Please check it, then press the button again\.$/,K?"ಒಟ್ಟು ಈಗ $1. ನೋಡಿ, ಮತ್ತೆ ಬಟನ್ ಒತ್ತಿ.":"कुल अब $1 है। देखें, फिर बटन दोबारा दबाएँ।"],
+ [/^([A-Z0-9-]+) applied: −(₹[\d,]+)$/,K?"$1 ಅನ್ವಯಿಸಿದೆ: −$2":"$1 लागू हुआ: −$2"],
+ [/^You have already used ([A-Z0-9-]+)\. It works once per customer\.$/,K?"$1 ಈಗಾಗಲೇ ಬಳಸಿದ್ದೀರಿ. ಒಬ್ಬರಿಗೆ ಒಮ್ಮೆ ಮಾತ್ರ.":"आप $1 पहले ही इस्तेमाल कर चुके हैं। हर ग्राहक के लिए एक बार।"],
+ [/^([A-Z0-9-]+) is for first-time customers\.$/,K?"$1 ಹೊಸ ಗ್ರಾಹಕರಿಗೆ ಮಾತ್ರ.":"$1 सिर्फ़ नए ग्राहकों के लिए है।"]
 ];
 function tr(s){var t=s.trim().replace(/\u2019/g,"'");if(!t)return s;var x=D[t];if(!x)for(var n=0;n<R.length;n++)if(R[n][0].test(t)){x=t.replace(R[n][0],R[n][1]);break}
   if(!x&&t.indexOf(" + ")>0&&/ · /.test(t)||!x&&/^[A-Z][^·]* · \d/.test(t)){var c=t.indexOf(" · "),names=t.slice(0,c).split(" + ");if(names.every(function(y){return tr(y)!==y}))x=names.map(tr).join(" + ")+" · "+tr(t.slice(c+3))}
