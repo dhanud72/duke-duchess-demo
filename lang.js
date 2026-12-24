@@ -7,6 +7,7 @@ var KEY="ndd-lang",lang="en";try{lang=localStorage.getItem(KEY)||"en"}catch(e){}
 var q=/[?&]lang=(en|kn|hi)\b/.exec(location.search);if(q){lang=q[1];try{localStorage.setItem(KEY,lang)}catch(e){}}
 if(["en","kn","hi"].indexOf(lang)<0)lang="en";
 var W=[
+["Watch our videos on Instagram","ನಮ್ಮ ವೀಡಿಯೊಗಳನ್ನು ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲಿ ನೋಡಿ","इंस्टाग्राम पर हमारे वीडियो देखें"],["Take a look inside","ಒಳಗೆ ನೋಡಿ","अंदर से देखें"],["Pause videos","ವೀಡಿಯೊ ನಿಲ್ಲಿಸಿ","वीडियो रोकें"],["Play videos","ವೀಡಿಯೊ ಪ್ಲೇ ಮಾಡಿ","वीडियो चलाएँ"],
 ["Book a visit","ಬುಕ್ ಮಾಡಿ","बुक करें"],["Book","ಬುಕ್","बुक"],["Home","ಮುಖಪುಟ","होम"],["Shop","ಅಂಗಡಿ","दुकान"],["Passes","ಪಾಸ್‌ಗಳು","पास"],["Find us","ವಿಳಾಸ","पता"],["Services","ಸೇವೆಗಳು","सेवाएँ"],["Reviews","ವಿಮರ್ಶೆಗಳು","रिव्यू"],["Sign in","ಸೈನ್ ಇನ್","साइन इन"],
 ["Hair, beard, skin, nails and makeup for men, women and kids. Two salons in Bengaluru.","ಪುರುಷರು, ಮಹಿಳೆಯರು ಮತ್ತು ಮಕ್ಕಳಿಗೆ ಕೂದಲು, ಗಡ್ಡ, ಚರ್ಮ, ಉಗುರು ಮತ್ತು ಮೇಕಪ್ ಸೇವೆ. ಬೆಂಗಳೂರಿನಲ್ಲಿ ಎರಡು ಸಲೂನ್‌ಗಳು.","पुरुषों, महिलाओं और बच्चों के लिए बाल, दाढ़ी, त्वचा, नाखून और मेकअप की सेवा। बेंगलुरु में दो सैलून।"],
 ["Open every day","ಪ್ರತಿದಿನ ತೆರೆದಿರುತ್ತದೆ","रोज़ खुला"],["Two salons","ಎರಡು ಸಲೂನ್‌ಗಳು","दो सैलून"],

@@ -3,14 +3,13 @@
    Pages call NDDTheme.writeNdd() where the shared stylesheet goes and (home page only) NDDTheme.writeTheme() after the page's own <style>. */
 (function(){
 "use strict";
-var KEY="ndd-theme",ALL=["dark","beige","sky"],META={dark:"#0F0D0C",beige:"#F8F1E7",sky:"#F6FAFD"};
+var KEY="ndd-look",ALL=["dark","beige","sky"],META={dark:"#0C0A09",beige:"#0C0A09",sky:"#0C0A09"};
 function stored(){var t="dark",m=/[?&]theme=(dark|beige|sky)\b/.exec(location.search);try{t=m?m[1]:(localStorage.getItem(KEY)||"dark");if(m)localStorage.setItem(KEY,t)}catch(e){if(m)t=m[1]}return ALL.indexOf(t)<0?"dark":t}
 var cur=stored();document.documentElement.setAttribute("data-theme",cur);
-function link(kind){return '<link rel="stylesheet" href="'+kind+'-'+cur+'.css" data-th="'+kind+'">'}
+function link(kind){return '<link rel="stylesheet" href="'+kind+'-dark.css">'}
 function paintButtons(){var b=document.querySelectorAll("[data-theme-set]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-theme-set")===cur))}
 function set(t){if(ALL.indexOf(t)<0||t===cur)return;cur=t;try{localStorage.setItem(KEY,t)}catch(e){}
   document.documentElement.setAttribute("data-theme",t);
-  var ls=document.querySelectorAll("link[data-th]");for(var i=0;i<ls.length;i++)ls[i].setAttribute("href",ls[i].getAttribute("data-th")+"-"+t+".css");
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",META[t]);
   paintButtons();window.dispatchEvent(new Event("ndd-theme-changed"))}
 window.NDDTheme={get:function(){return cur},set:set,writeNdd:function(){document.write(link("ndd"))},writeTheme:function(){document.write(link("theme"))}};

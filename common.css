@@ -96,8 +96,8 @@ footer .themebar{margin-top:10px}
 #bookingForm .bkcheck div{grid-template-columns:minmax(48px,max-content) minmax(0,1fr) auto}
 .svcgroup>summary b{flex:1}.svcgroup>summary span{white-space:nowrap;margin-left:0}
 /* The decorative circles ran behind words */
-[data-theme=sky] .photobg,[data-theme=beige] .photobg,[data-theme=sky] .booking,[data-theme=beige] .booking{background-image:none!important}
-[data-theme=sky] .photobg:before,[data-theme=beige] .photobg:before,[data-theme=sky] .booking:before,[data-theme=beige] .booking:before,[data-theme=sky] .photobg:after,[data-theme=beige] .photobg:after{background-image:none!important}
+
+
 .wiztop{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 16px}
 @media(max-width:700px){.wiztop .langbar{width:100%;margin-left:-12px}}
 /* Sizes: text 13px or more, anything you tap 44px or more */
@@ -119,10 +119,10 @@ body.nd-page>.langbar{max-width:860px;margin:12px auto 0;padding:0 20px}
 .drawer .close{font-size:24px!important}
 /* The bag strip stays away while someone is booking */
 body.atbooking .bagbar{display:none!important}
-[data-theme=sky] .headbook,[data-theme=sky] .nd-page .nd-head .headbook{background:#1F3347!important;color:#fff!important}
-[data-theme=beige] .headbook,[data-theme=beige] .nd-page .nd-head .headbook{background:#3B2A20!important;color:#fff!important}
-[data-theme=sky] .subbar{background:#F6FAFD;border-color:#1f334722}[data-theme=beige] .subbar{background:#FBF5EC;border-color:#3b2a2022}
-[data-theme=sky] .subbar a,[data-theme=sky] .nd-page .subbar a.on{color:#1F3347!important}[data-theme=beige] .subbar a,[data-theme=beige] .nd-page .subbar a.on{color:#3B2A20!important}
+
+
+
+
 [hidden]{display:none!important}
 .product h3 button,.product h3{font-size:20px!important}
 footer .footlinks button{font-weight:inherit!important;font-family:inherit!important}footer .footlinks a,footer .footlinks button{font-weight:500!important}
@@ -137,13 +137,13 @@ body:has(#booking) .sectionhead h2,.reality-head h2,#locations>h2,#booking .book
 body:has(#booking) .sectionhead h2:after,.reality-head h2:after,#locations>h2:after,#booking .bookingcopy h2:after{display:none!important}
 body:has(#booking) .sectionintro,.reality-head p,#locations>.locnote{margin:8px 0 0!important;max-width:640px!important;text-align:left!important;font-size:15px!important;line-height:1.6!important}
 #locations>.locnote{margin-bottom:22px!important}#locations>.locnote a{padding:0}
-[data-theme=beige] #inside h2,[data-theme=beige] #inside .reality-head h2,[data-theme=sky] #inside h2,[data-theme=sky] #inside .reality-head h2{color:var(--mocha)!important}
-[data-theme=beige] #inside .reality-head p,[data-theme=sky] #inside .reality-head p{color:var(--mocha-2)!important}
+
+
 /* Booking: the four promises in one line under the heading */
 #booking .bookingcopy{display:block!important;margin-bottom:20px!important}
 #booking .bookingcopy>*{margin:8px 0 0!important}#booking .bookingcopy>h2{margin:0!important}
 @media(min-width:801px){#booking .bookingcopy .perks{display:flex!important;flex-wrap:wrap;gap:6px 26px;padding:0;margin-top:14px!important}#booking .bookingcopy .perks>*{margin:0!important}}
-.langbar button{border-radius:inherit}[data-theme=beige] .langbar button,[data-theme=sky] .langbar button{border-radius:999px}
+.langbar button{border-radius:inherit}
 /* Same gap between all cards; buttons in a row of cards on one line */
 .products,#plans .nd-grid3,.reality-grid,.locationgrid,#faq .nd-faq{gap:16px!important}
 #plans .nd-grid3+.nd-grid3{margin-top:16px!important}
@@ -153,7 +153,7 @@ body:has(#booking) .sectionintro,.reality-head p,#locations>.locnote{margin:8px 
 #inside figcaption,.galleryitem figcaption,.galleryitem span,.galleryitem div{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* The closed bag must not throw a shadow onto the page edge */
 .drawer:not(.show){box-shadow:none!important}
-[data-theme=beige] header.nav .bag.acct,[data-theme=sky] header.nav .bag.acct{border-radius:999px!important}
+
 .aboutact{margin:0!important}
 /* Bottom of the page: name and phone, then links, then the small line */
 @media(min-width:801px){
@@ -161,7 +161,7 @@ body:has(#booking) .sectionintro,.reality-head p,#locations>.locnote{margin:8px 
   footer>.container{position:relative}footer .contactphone{position:absolute;right:0;top:0;margin:0!important;border:0!important;padding:0!important}
   footer .bottom{margin-top:18px!important}
 }
-[data-theme=beige] .offerline,[data-theme=sky] .offerline{border-radius:24px;background:rgba(255,255,255,.55)}
+
 footer .themebar button[aria-pressed=true]{background:#fff!important;color:#1A1410!important;border-color:#fff!important}
 @media(min-width:801px){footer>.container{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}footer>.container>*{grid-column:1/-1}
   footer .footerinner{display:contents!important}footer .footerinner>div:first-child{grid-column:1;grid-row:1}footer .footlinks{grid-column:1/-1;grid-row:2}

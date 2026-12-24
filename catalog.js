@@ -323,5 +323,11 @@ const TOPIC={"Haircut":"Haircut & beard","Hair spa":"Hair spa & head massage","H
 function topics(list){const out=[];grouped(list).forEach(g=>{const name=TOPIC[g.group]||g.group;let x=out.find(y=>y.key===name);if(!x)out.push(x={key:name,group:name,list:[],parts:[]});x.list.push(...g.list);x.parts.push({who:g.who,list:g.list})});
   out.forEach(x=>x.parts.forEach(p=>{p.head=x.parts.length>1&&p.who?WHO[p.who]:""}));const at=x=>{const i=TOPIC_ORDER.indexOf(x.key);return i<0?99:i};return out.sort((a,b)=>at(a)-at(b))}
 const shortName=s=>s.who?s.name.replace(/ \((men|women)\)$/,""):s.name;
-window.SalonData={grouped,topics,shortName,WHO,isSample,durText,mobile,priceFor,load,refresh,idFrom,dayInfo,clock,escapeHTML,localDate,money,sheetUrl:SHEET_URL,tabs:TABS,defaults:copy(defaults)};
+// The room photo behind each kind of service, from the salon the person picked.
+const PIC={"Haircut & beard":"haircut","Hair colour":"colour","Hair spa & head massage":"hairspa","Hair treatments":"treatment","Hair styling":"styling","Threading":"threading","Waxing":"waxing","Clean-up & facial":"facial","Jeannot advanced facials":"advanced","Nail extensions & art":"nails","Manicure":"manicure","Pedicure":"pedicure","De-tan":"detan","Massage":"massage"};
+function topicPic(name,branch){return "--pic:url(assets/svc/"+(branch==="RR Nagar"?"rr":"nb")+"-"+(PIC[name]||"styling")+".webp)"}
+// Services with a short moving clip in assets/clips (made by tool/clips.sh)
+const CLIPS=["nb-haircut","nb-hairspa","nb-treatment","nb-manicure","rr-haircut","rr-colour","rr-treatment","rr-styling","rr-nails","rr-pedicure"];
+function topicClip(name,branch){const c=(branch==="RR Nagar"?"rr":"nb")+"-"+(PIC[name]||"");return CLIPS.includes(c)?c:""}
+window.SalonData={topicPic,topicClip,grouped,topics,shortName,WHO,isSample,durText,mobile,priceFor,load,refresh,idFrom,dayInfo,clock,escapeHTML,localDate,money,sheetUrl:SHEET_URL,tabs:TABS,defaults:copy(defaults)};
 })();

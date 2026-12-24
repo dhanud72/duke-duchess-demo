@@ -1,0 +1,319 @@
+/* Built from tool/look.src.css by tool/build_look.js. Do not edit here. */
+:root:not(#_#_){--bg:#100E0C!important;--panel:#1A1613!important;--panel2:#241F1A!important;--text:#F8F1E6!important;--soft:#CDC1B1!important;--price:#F2BE5C!important;--line:#C6974F!important;--hair:#C6974F47!important;--btn:#EDBB58!important;--btn2:#C98F2E!important;--btnt:#1B1206!important;--field:#0F0D0B!important;--sel:#33270F!important;--err:#FF9D8C!important;--good:#8FD6A6!important;--d:"Playfair Display","Noto Serif Kannada","Noto Sans Kannada","Noto Sans Devanagari",Georgia,serif!important}
+:root:not(#_#_)[data-theme=beige]{--bg:#F3EADB!important;--panel:#FFFBF3!important;--panel2:#F6ECDB!important;--text:#2A1D12!important;--soft:#5E4E3E!important;--price:#7E4E0C!important;--line:#B5822F!important;--hair:#B5822F4D!important;--btn:#3A2614!important;--btn2:#23160A!important;--btnt:#FBE3AE!important;--field:#FFFFFF!important;--sel:#FBE9C6!important;--err:#9E2A1C!important;--good:#1D6A3A!important}
+:root:not(#_#_)[data-theme=sky]{--bg:#E7EFF5!important;--panel:#FBFDFF!important;--panel2:#EAF2F8!important;--text:#13263A!important;--soft:#43586B!important;--price:#1C4F7E!important;--line:#7F9DB8!important;--hair:#7F9DB866!important;--btn:#18324C!important;--btn2:#0E2033!important;--btnt:#FFFFFF!important;--field:#FFFFFF!important;--sel:#DCEBF7!important;--err:#9E2A1C!important;--good:#1D6A3A!important}
+:root:not(#_#_){--ink:var(--text)!important;--muted:var(--soft)!important;--paper:var(--panel)!important;--fg:var(--text)!important;--fg2:var(--soft)!important;--card:var(--panel)!important;--cardline:var(--hair)!important;--acc:var(--price)!important;--rose:var(--price)!important;--nd-ink:var(--text)!important;--nd-muted:var(--soft)!important;--nd-line:var(--hair)!important;--nd-gold:var(--price)!important;--nd-gold-d:var(--price)!important;--nd-card:var(--panel)!important;--mocha:var(--text)!important;--mocha-2:var(--soft)!important}
+:root:not(#_#_) .photobg,:root:not(#_#_) .booking,:root:not(#_#_) .nd-carousel,:root:not(#_#_) #faq,:root:not(#_#_) #services,:root:not(#_#_) #shop,:root:not(#_#_) #locations,:root:not(#_#_) .artist-section,:root:not(#_#_) #plans,:root:not(#_#_) #offers,:root:not(#_#_) #reviews,:root:not(#_#_) #install,:root:not(#_#_) #inside{--bg:inherit!important;--fg:var(--text)!important;--fg2:var(--soft)!important;--card:var(--panel)!important;--cardline:var(--hair)!important;--acc:var(--price)!important}
+:root:not(#_#_) body,:root:not(#_#_) body.nd-page{background:var(--bg)!important;color:var(--text)!important}
+:root:not(#_#_) .photobg:before,:root:not(#_#_) #faq:before{display:none!important}
+:root:not(#_#_) h1,:root:not(#_#_) .sectionhead h2,:root:not(#_#_) .reality-head h2,:root:not(#_#_) #locations>h2,:root:not(#_#_) #booking .bookingcopy h2,:root:not(#_#_) .nd-page h1,:root:not(#_#_) .nd-page h2,:root:not(#_#_) .nd-dialog h2,:root:not(#_#_) .drawertop h2{font-family:var(--d)!important;font-weight:700!important;color:var(--text)!important;line-height:1.12!important;text-transform:none!important}
+:root:not(#_#_) .sectionhead h2,:root:not(#_#_) .reality-head h2,:root:not(#_#_) #locations>h2,:root:not(#_#_) #booking .bookingcopy h2{font-size:clamp(32px,4vw,54px)!important;display:flex!important;align-items:center!important;gap:22px!important}
+:root:not(#_#_) .sectionhead h2:after,:root:not(#_#_) .reality-head h2:after,:root:not(#_#_) #locations>h2:after,:root:not(#_#_) #booking .bookingcopy h2:after{content:""!important;display:block!important;flex:1!important;width:auto!important;height:1px!important;margin:.18em 0 0!important;background:linear-gradient(90deg,var(--line),transparent)!important}
+:root:not(#_#_) .sectionintro,:root:not(#_#_) .reality-head p,:root:not(#_#_) #locations>.locnote{color:var(--soft)!important}
+:root:not(#_#_) .bookingnote a{color:var(--price)!important}
+:root:not(#_#_) body{font-variant-numeric:lining-nums!important}
+:root:not(#_#_) .previewnote{background:#2A2013!important;color:#F3D9A2!important}
+:root:not(#_#_) .split:after{content:""!important;position:absolute!important;z-index:3!important;inset:22px!important;border:1px solid #C6974F!important;pointer-events:none!important}
+:root:not(#_#_) .half:before{content:""!important;position:absolute!important;z-index:1!important;inset:0!important;background:linear-gradient(0deg,#0B0907F2 0%,#0B090766 38%,#0B090733 70%,#0B0907B3 100%)!important}
+:root:not(#_#_) .splithead{top:max(5.5vh,46px)!important}
+:root:not(#_#_) .half img{filter:brightness(.78) saturate(.95) contrast(1.05)!important}
+:root:not(#_#_) .half:hover img,:root:not(#_#_) .half:focus-visible img{filter:brightness(.98) saturate(1.05)!important}
+:root:not(#_#_) .halftext small{color:#E9DCC8!important;font-weight:500!important}
+:root:not(#_#_) .halftext b{font-family:var(--d)!important;font-weight:700!important;font-size:min(4.4vw,68px)!important;text-transform:none!important;line-height:1.05!important}
+:root:not(#_#_) .halftext i{background:linear-gradient(180deg,#F6CF7C,#CF9634)!important;color:#1B1206!important;border:0!important;border-radius:3px!important;font-size:15px!important;font-weight:700!important;padding:0 30px!important;min-height:50px!important;text-shadow:none!important;box-shadow:none!important}
+:root:not(#_#_) .half:hover .halftext i,:root:not(#_#_) .half:focus-visible .halftext i{background:#FFE2A3!important;color:#1B1206!important;box-shadow:0 0 34px #E9B75680!important}
+:root:not(#_#_) header.nav:before,:root:not(#_#_) .nd-head{background:#0C0A09!important;border-bottom:1px solid #C6974F66!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root:not(#_#_) header.nav .brand,:root:not(#_#_) header.nav .brand .brandtext,:root:not(#_#_) .nd-head .brandmini,:root:not(#_#_) .nd-head .brandmini b{font-family:var(--d)!important;font-weight:700!important;color:#F8F1E6!important}
+:root:not(#_#_) header.nav .brand .brandtext span,:root:not(#_#_) .nd-head .brandmini span{color:#F2BE5C!important}
+:root:not(#_#_) header.nav .brand img,:root:not(#_#_) .nd-head .brandmini img{border-radius:3px!important;box-shadow:0 0 0 1px #C6974F80!important}
+:root:not(#_#_) header.nav .navlinks a,:root:not(#_#_) .nd-head nav a{color:#F8F1E6!important;font-size:15px!important;font-weight:500!important;letter-spacing:0!important}
+:root:not(#_#_) header.nav .navlinks a:hover,:root:not(#_#_) .nd-head nav a:hover{color:#F2BE5C!important}
+:root:not(#_#_) header.nav .bag,:root:not(#_#_) header.nav .insta,:root:not(#_#_) header.nav .bag.acct{border:1px solid #C6974F66!important;border-radius:3px!important;background:transparent!important;color:#F8F1E6!important;box-shadow:none!important}
+:root:not(#_#_) header.nav .bag:hover,:root:not(#_#_) header.nav .insta:hover{border-color:#F2BE5C!important;color:#F2BE5C!important}
+:root:not(#_#_) header.nav .bag b,:root:not(#_#_) .tabbadge{background:#F2BE5C!important;color:#1B1206!important}
+:root:not(#_#_) .mobilemenu{background:#0C0A09!important;color:#F8F1E6!important}
+:root:not(#_#_) .btn,:root:not(#_#_) .nd-btn{border-radius:3px!important;font-family:"DM Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif!important;font-weight:700!important;box-shadow:none!important;filter:none!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--text)!important}
+:root:not(#_#_) .btn:hover,:root:not(#_#_) .nd-btn:hover{background:var(--sel)!important;color:var(--text)!important;border-color:var(--price)!important}
+:root:not(#_#_) .wizfoot .btn:not(.outline),:root:not(#_#_) .nd-btn.gold,:root:not(#_#_) .drawer .btn:not(.outline),:root:not(#_#_) .nd-dialog .btn:not(.outline),:root:not(#_#_) .offerline .btn,:root:not(#_#_) .pview .btn{background:linear-gradient(180deg,var(--btn),var(--btn2))!important;border-color:var(--btn2)!important;color:var(--btnt)!important}
+:root:not(#_#_) .wizfoot .btn:not(.outline):hover,:root:not(#_#_) .nd-btn.gold:hover,:root:not(#_#_) .drawer .btn:not(.outline):hover,:root:not(#_#_) .nd-dialog .btn:not(.outline):hover,:root:not(#_#_) .offerline .btn:hover,:root:not(#_#_) .pview .btn:hover{background:var(--btn)!important;color:var(--btnt)!important;box-shadow:0 6px 22px #0004!important}
+:root:not(#_#_) header.nav .navright .btn,:root:not(#_#_) .headbook,:root:not(#_#_) .nd-page .nd-head .headbook{background:linear-gradient(180deg,#F6CF7C,#CF9634)!important;border:0!important;color:#1B1206!important;border-radius:3px!important;font-weight:700!important}
+:root:not(#_#_) header.nav .navright .btn:hover,:root:not(#_#_) .headbook:hover{background:#FFE2A3!important;color:#1B1206!important}
+:root:not(#_#_) .nd-btn.danger{border-color:var(--err)!important;color:var(--err)!important;background:transparent!important}
+:root:not(#_#_) .btn:disabled,:root:not(#_#_) .nd-btn:disabled{opacity:.5!important}
+:root:not(#_#_) .linkbtn,:root:not(#_#_) .bookingcard .linkbtn,:root:not(#_#_) .drawer .linkbtn,:root:not(#_#_) .pview .linkbtn,:root:not(#_#_) .wizhelp a,:root:not(#_#_) #locations .locnote a,:root:not(#_#_) .nd-page main a:not(.nd-btn):not(.btn){color:var(--price)!important}
+:root:not(#_#_) a:focus-visible,:root:not(#_#_) button:focus-visible,:root:not(#_#_) summary:focus-visible,:root:not(#_#_) input:focus-visible,:root:not(#_#_) select:focus-visible{outline:2px solid var(--price)!important;outline-offset:3px!important}
+:root:not(#_#_) .booking{position:relative!important;isolation:isolate!important;background:none!important;color:var(--text)!important;overflow:clip!important}
+:root:not(#_#_) .booking:before{display:block!important;content:""!important;position:absolute!important;inset:0!important;z-index:-2!important;background:radial-gradient(60% 50% at 50% 0,#C6974F2E,transparent),radial-gradient(40% 40% at 100% 70%,#C6974F1A,transparent)!important}
+:root:not(#_#_) .booking:after{display:block!important;content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(180deg,var(--bg),transparent 30%,transparent 70%,var(--bg))!important}
+:root:not(#_#_) .perks li{color:var(--soft)!important}
+:root:not(#_#_) .perks li:before{color:var(--price)!important}
+:root:not(#_#_) #booking .bookingcopy .bookingnote{color:var(--soft)!important}
+:root:not(#_#_) .booking .bookingcard,:root:not(#_#_) .bookingcard{position:relative!important;background:var(--panel)!important;color:var(--text)!important;border:0!important;border-radius:4px!important;box-shadow:0 30px 70px #0005!important;padding:44px 48px 40px!important}
+:root:not(#_#_) .bookingcard:before{content:""!important;position:absolute!important;inset:14px!important;border:1px solid var(--line)!important;pointer-events:none!important;border-radius:2px!important;z-index:0!important}
+:root:not(#_#_) .bookingcard>*:not(.wizfoot){position:relative!important}
+:root:not(#_#_) .bookingcard h3,:root:not(#_#_) .bookingcard b,:root:not(#_#_) .bookingcard label{color:var(--text)!important}
+:root:not(#_#_) .wiztop{border-bottom:0!important}
+:root:not(#_#_) .wiztop p,:root:not(#_#_) .wiztop p b{color:var(--text)!important}
+:root:not(#_#_) .langbar button{color:var(--text)!important;border-radius:3px!important}
+:root:not(#_#_) .langbar button[aria-pressed=true]{border-color:var(--line)!important;color:var(--price)!important}
+:root:not(#_#_) .wizsteps button,:root:not(#_#_) .wizsteps button:disabled{border-bottom:2px solid var(--hair)!important;color:var(--soft)!important;font-weight:600!important}
+:root:not(#_#_) .wizsteps b{background:transparent!important;border:1px solid var(--line)!important;color:var(--soft)!important}
+:root:not(#_#_) .wizsteps button.current{border-color:var(--price)!important;color:var(--text)!important}
+:root:not(#_#_) .wizsteps button.current b{background:var(--price)!important;border-color:var(--price)!important;color:var(--panel)!important}
+:root:not(#_#_) .wizsteps button.done{border-color:var(--line)!important;color:var(--text)!important}
+:root:not(#_#_) .wizsteps button.done b{background:transparent!important;color:var(--price)!important;border-color:var(--price)!important}
+:root:not(#_#_) #bookingForm .wizq{font-family:var(--d)!important;font-weight:700!important;font-size:clamp(26px,2.6vw,36px)!important;line-height:1.15!important;margin-top:12px!important}
+:root:not(#_#_) .wizsub,:root:not(#_#_) .wizhint,:root:not(#_#_) .wizsafe,:root:not(#_#_) .fieldwhy,:root:not(#_#_) .optional,:root:not(#_#_) .wizhelp{color:var(--soft)!important}
+:root:not(#_#_) #booking #svcGrid,:root:not(#_#_) #services{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;grid-auto-flow:dense!important;margin-top:18px!important}
+:root:not(#_#_) .svcgroup,:root:not(#_#_) .menugroup,:root:not(#_#_) .svcgroup:last-child{margin:0!important;border:1px solid var(--hair)!important;border-radius:3px!important;background:var(--panel2)!important;overflow:hidden!important;min-width:0!important;transition:border-color .25s!important}
+:root:not(#_#_) .svcgroup:hover,:root:not(#_#_) .menugroup:hover{border-color:var(--price)!important}
+:root:not(#_#_) .svcgroup[open],:root:not(#_#_) .menugroup[open]{grid-column:1/-1!important;border-color:var(--line)!important}
+:root:not(#_#_) .svcgroup>summary,:root:not(#_#_) .menugroup>summary{position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;flex-wrap:wrap!important;align-content:flex-end!important;align-items:flex-end!important;gap:2px 10px!important;min-height:168px!important;padding:16px 18px!important;color:#FFF8EC!important;background:#14110E!important;font-size:16px!important}
+:root:not(#_#_) .svcgroup>summary:before,:root:not(#_#_) .menugroup>summary:before{content:""!important;position:absolute!important;inset:0!important;z-index:-2!important;background:var(--pic,none) center/cover!important;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s!important;filter:brightness(1.18)!important}
+:root:not(#_#_) .svcgroup:hover>summary:before,:root:not(#_#_) .menugroup:hover>summary:before{transform:scale(1.06)!important;filter:brightness(1.4)!important}
+:root:not(#_#_) .svcgroup>summary>i,:root:not(#_#_) .menugroup>summary>i{position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(0deg,#0C0A08F2 0%,#0C0A08A6 34%,#0C0A0814 66%,#0C0A0800 100%)!important}
+:root:not(#_#_) .svcgroup>summary b,:root:not(#_#_) .menugroup>summary b{flex:1 0 100%!important;font-family:var(--d)!important;font-weight:700!important;font-size:23px!important;line-height:1.15!important;color:#FFF8EC!important;text-shadow:0 1px 10px #000!important}
+:root:not(#_#_) .svcgroup>summary span,:root:not(#_#_) .menugroup>summary span{flex:1!important;color:#F6C869!important;font-size:15px!important;font-weight:600!important;opacity:1!important;text-shadow:0 1px 6px #000!important}
+:root:not(#_#_) .svcgroup>summary:after,:root:not(#_#_) .menugroup>summary:after{color:#F6C869!important;font-size:26px!important;font-weight:400!important;line-height:.9!important;content:"+"!important}
+:root:not(#_#_) .svcgroup[open]>summary:after,:root:not(#_#_) .menugroup[open]>summary:after{content:"–"!important}
+:root:not(#_#_) video.clip{position:absolute!important;inset:0!important;z-index:-2!important;width:100%!important;height:100%!important;object-fit:cover!important;opacity:0!important;transition:opacity .6s!important;pointer-events:none!important}
+:root:not(#_#_) video.clip.live{opacity:1!important}
+:root:not(#_#_) .reality-grid video.clip,:root:not(#_#_) .nd-gallery video.clip{z-index:1!important}
+:root:not(#_#_) .reality-grid figcaption{z-index:2!important}
+:root:not(#_#_) .clipstop{position:absolute!important;z-index:3!important;top:12px!important;right:12px!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#0C0A0899!important;color:#FFF8EC!important;cursor:pointer!important}
+:root:not(#_#_) .nd-gallery figure{position:relative!important;scroll-snap-align:start!important;margin:0!important;overflow:hidden!important;border-radius:3px!important}
+:root:not(#_#_) .bkmore,:root:not(#_#_) .bkmore[open]{background:transparent!important;border:1px solid var(--hair)!important;border-radius:3px!important;color:var(--text)!important}
+:root:not(#_#_) .bkmore>summary{color:var(--text)!important;background:transparent!important}
+:root:not(#_#_) .nd-dialog .installcard{padding:18px 18px 14px!important}
+:root:not(#_#_) .nd-dialog h2,:root:not(#_#_) h1,:root:not(#_#_) h2,:root:not(#_#_) h3{font-variant-numeric:lining-nums!important}
+:root:not(#_#_) .nd-list+.nd-sub{margin-top:14px!important}
+:root:not(#_#_) #other{margin-bottom:10px!important}
+:root:not(#_#_) .instalink{display:inline-flex!important;align-items:center!important;min-height:44px!important;color:var(--price)!important;font-weight:600!important;text-underline-offset:4px!important}
+@media(min-width:701px){
+:root:not(#_#_) .svcgroup[open]>summary:before,:root:not(#_#_) .menugroup[open]>summary:before,:root:not(#_#_) .svcgroup[open]>summary video.clip,:root:not(#_#_) .menugroup[open]>summary video.clip{left:auto!important;right:0!important;width:46%!important}
+:root:not(#_#_) .svcgroup[open]>summary>i,:root:not(#_#_) .menugroup[open]>summary>i{background:linear-gradient(90deg,#14110E 54%,#14110E99 68%,#14110E00 86%,#14110EB3 100%)!important}
+}
+:root:not(#_#_) .svcgroup[open]>summary,:root:not(#_#_) .menugroup[open]>summary{min-height:128px!important;padding:16px 26px!important}
+:root:not(#_#_) .svcgroup[open]>summary b,:root:not(#_#_) .menugroup[open]>summary b{font-size:34px!important}
+:root:not(#_#_) .svcgroup.has>summary span{color:#1B1206!important;background:#F6C869!important;flex:0 1 auto!important;padding:3px 10px!important;border-radius:2px!important;text-shadow:none!important;margin-right:auto!important}
+:root:not(#_#_) .svcgroup h4,:root:not(#_#_) .menugroup h4{font-family:var(--d)!important;font-size:20px!important;color:var(--text)!important;margin:18px 26px 2px!important;display:flex!important;align-items:center!important;gap:14px!important}
+:root:not(#_#_) .svcgroup h4:after,:root:not(#_#_) .menugroup h4:after{content:""!important;flex:1!important;height:1px!important;background:var(--hair)!important}
+:root:not(#_#_) .svcgroup>div{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 44px!important;padding:6px 26px 18px!important}
+:root:not(#_#_) #bookingForm .svccard{background:transparent!important;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;padding:14px 4px!important;min-height:66px!important;color:var(--text)!important;box-shadow:none!important;grid-template-columns:28px minmax(0,1fr) auto!important}
+:root:not(#_#_) #bookingForm .svccard:hover{background:var(--sel)!important}
+:root:not(#_#_) #bookingForm .svccard b{font-size:16.5px!important;font-weight:600!important;color:var(--text)!important}
+:root:not(#_#_) #bookingForm .svccard b:after{content:none!important}
+:root:not(#_#_) #bookingForm .svccard span{color:var(--soft)!important}
+:root:not(#_#_) #bookingForm .svccard em{color:var(--price)!important;font-size:19px!important;font-weight:700!important;font-variant-numeric:tabular-nums!important}
+:root:not(#_#_) #bookingForm .svccard em small{color:var(--soft)!important}
+:root:not(#_#_) #bookingForm .svccard>i{border:1.5px solid var(--line)!important;color:transparent!important;background:transparent!important}
+:root:not(#_#_) #bookingForm .svccard.sel{background:var(--sel)!important;border-color:var(--price)!important}
+:root:not(#_#_) #bookingForm .svccard.sel>i{background:var(--price)!important;border-color:var(--price)!important;color:var(--panel)!important}
+:root:not(#_#_) #bookingForm .svccard.ask>i{color:var(--price)!important}
+:root:not(#_#_) .againbtn{background:var(--panel2)!important;border:1px solid var(--line)!important;border-radius:3px!important;color:var(--text)!important}
+:root:not(#_#_) .againbtn *{color:var(--text)!important}
+:root:not(#_#_) #bookingForm.picked .wizfoot{background:var(--panel)!important;border-top:1px solid var(--hair)!important}
+:root:not(#_#_) #bookingForm .btn:not(.outline){font-size:16px!important;min-height:58px!important}
+:root:not(#_#_) #bookingForm .soon{background:var(--sel)!important;border:1px solid var(--price)!important;border-radius:3px!important;color:var(--text)!important;padding:18px 20px!important}
+:root:not(#_#_) #bookingForm .soon b{color:var(--price)!important;font-size:21px!important}
+:root:not(#_#_) #bookingForm .soon span:last-child{background:linear-gradient(180deg,var(--btn),var(--btn2))!important;color:var(--btnt)!important;border-radius:3px!important}
+:root:not(#_#_) #bookingForm .daybtn,:root:not(#_#_) #bookingForm .slots button,:root:not(#_#_) .chips button,:root:not(#_#_) .pro,:root:not(#_#_) .nd-chips button{background:var(--field)!important;border:1px solid var(--hair)!important;color:var(--text)!important;border-radius:3px!important}
+:root:not(#_#_) #bookingForm .daybtn b{font-family:var(--d)!important;font-size:26px!important;color:var(--text)!important}
+:root:not(#_#_) .daybtn small{color:var(--soft)!important}
+:root:not(#_#_) .daybtn i{color:var(--err)!important}
+:root:not(#_#_) #bookingForm .daybtn:disabled{background:transparent!important;color:var(--soft)!important}
+:root:not(#_#_) #bookingForm .daybtn:disabled b{color:var(--soft)!important}
+:root:not(#_#_) #bookingForm .daybtn:not(:disabled):hover,:root:not(#_#_) #bookingForm .slots button:hover,:root:not(#_#_) .chips button:hover,:root:not(#_#_) .pro:hover,:root:not(#_#_) .nd-chips button:hover{border-color:var(--price)!important}
+:root:not(#_#_) #bookingForm .daybtn.sel,:root:not(#_#_) #bookingForm .slots button.sel,:root:not(#_#_) .chips button[aria-selected="true"],:root:not(#_#_) .nd-chips button[aria-pressed="true"]{background:var(--price)!important;border-color:var(--price)!important;color:var(--panel)!important}
+:root:not(#_#_) #bookingForm .daybtn.sel b,:root:not(#_#_) #bookingForm .daybtn.sel small{color:var(--panel)!important}
+:root:not(#_#_) #bookingForm .slotgroup h4,:root:not(#_#_) #bookingForm .wizlabel,:root:not(#_#_) .bkcheck h4{color:var(--text)!important}
+:root:not(#_#_) details.pros{border-color:var(--hair)!important}
+:root:not(#_#_) details.pros summary{color:var(--price)!important}
+:root:not(#_#_) .pro.sel{border-color:var(--price)!important;color:var(--price)!important}
+:root:not(#_#_) .pro i{background:var(--panel2)!important;color:var(--price)!important}
+:root:not(#_#_) .pro.sel i{border-color:var(--price)!important;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--price)!important}
+:root:not(#_#_) .visitbox{background:var(--panel2)!important;border:1px solid var(--hair)!important;border-radius:3px!important;color:var(--text)!important}
+:root:not(#_#_) .visitbox *{color:var(--text)!important}
+:root:not(#_#_) .visitchip{background:var(--field)!important;border:1px solid var(--hair)!important;border-radius:3px!important}
+:root:not(#_#_) .visitchip button{background:transparent!important}
+:root:not(#_#_) .visitadd{background:transparent!important;border:1px dashed var(--line)!important;border-radius:3px!important}
+:root:not(#_#_) .summary{background:var(--sel)!important;box-shadow:none!important;border:0!important;border-left:3px solid var(--price)!important;border-radius:0!important;color:var(--text)!important}
+:root:not(#_#_) .daynote{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root:not(#_#_) .formerror,:root:not(#_#_) .fielderr,:root:not(#_#_) .nd-err{color:var(--err)!important}
+:root:not(#_#_) .bkcheck{background:var(--panel2)!important;border:1px solid var(--line)!important;border-radius:3px!important;color:var(--text)!important;padding:10px 20px!important}
+:root:not(#_#_) .bkcheck h4{font-family:var(--d)!important;font-size:21px!important}
+:root:not(#_#_) .bkcheck div{border-color:var(--hair)!important}
+:root:not(#_#_) .bkcheck span,:root:not(#_#_) .bkcheck small{color:var(--soft)!important}
+:root:not(#_#_) .bkcheck p,:root:not(#_#_) .bkcheck b{color:var(--text)!important}
+:root:not(#_#_) input:not([type=radio]):not([type=checkbox]):not([type=range]),:root:not(#_#_) select,:root:not(#_#_) textarea{background:var(--field)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:3px!important}
+:root:not(#_#_) input::placeholder,:root:not(#_#_) textarea::placeholder{color:var(--soft)!important;opacity:.85!important}
+:root:not(#_#_) input[type=radio],:root:not(#_#_) input[type=checkbox]{accent-color:var(--price)!important}
+:root:not(#_#_) option{background:var(--panel)!important;color:var(--text)!important}
+:root:not(#_#_) .nd-carousel{background:none!important}
+:root:not(#_#_) .offerline{background:linear-gradient(90deg,var(--sel),var(--panel))!important;border:1px solid var(--line)!important;border-radius:3px!important;padding:22px 28px!important;color:var(--text)!important}
+:root:not(#_#_) .offerline h3{font-family:var(--d)!important;font-size:26px!important;font-weight:700!important;color:var(--text)!important}
+:root:not(#_#_) .offerline p{color:var(--soft)!important;opacity:1!important}
+:root:not(#_#_) .product,:root:not(#_#_) .nd-card,:root:not(#_#_) .offercard,:root:not(#_#_) .artistcard,:root:not(#_#_) .location,:root:not(#_#_) .nd-rev,:root:not(#_#_) .nd-panel,:root:not(#_#_) .nd-item,:root:not(#_#_) .nd-dl,:root:not(#_#_) .nd-team .m,:root:not(#_#_) .installcard,:root:not(#_#_) .nd-faq details{background:var(--panel)!important;border:1px solid var(--hair)!important;border-radius:4px!important;color:var(--text)!important;box-shadow:none!important;outline:0!important;transition:border-color .25s,transform .25s!important}
+:root:not(#_#_) .product:hover,:root:not(#_#_) .nd-card:hover{border-color:var(--line)!important}
+:root:not(#_#_) .product{overflow:hidden!important}
+:root:not(#_#_) .productimage{background:#0C0A09!important;overflow:hidden!important}
+:root:not(#_#_) .productimage img{transition:transform .8s cubic-bezier(.2,.7,.2,1)!important}
+:root:not(#_#_) .product:hover .productimage img{transform:scale(1.05)!important}
+:root:not(#_#_) .product h3,:root:not(#_#_) .product h3 button,:root:not(#_#_) .nd-card h3,:root:not(#_#_) .location h3,:root:not(#_#_) .offercard h3,:root:not(#_#_) .artistbody h3,:root:not(#_#_) .nd-panel h3,:root:not(#_#_) .pvbody h3{font-family:var(--d)!important;font-weight:700!important;font-size:22px!important;color:var(--text)!important;line-height:1.2!important}
+:root:not(#_#_) .product small,:root:not(#_#_) .nd-card small,:root:not(#_#_) .offercard small,:root:not(#_#_) .artistbody small,:root:not(#_#_) .pvbody small{color:var(--price)!important;font-weight:600!important}
+:root:not(#_#_) .product p,:root:not(#_#_) .nd-card p,:root:not(#_#_) .location p,:root:not(#_#_) .offercard p,:root:not(#_#_) .artistbody p,:root:not(#_#_) .nd-rev p,:root:not(#_#_) .pvbody p{color:var(--soft)!important}
+:root:not(#_#_) .nd-card p b{color:var(--text)!important}
+:root:not(#_#_) .product .price,:root:not(#_#_) .nd-priceline b,:root:not(#_#_) .pvbody .price{color:var(--price)!important;font-weight:700!important;font-size:21px!important}
+:root:not(#_#_) .nd-priceline b{font-size:32px!important;font-family:"DM Sans",sans-serif!important}
+:root:not(#_#_) .nd-priceline span{color:var(--soft)!important}
+:root:not(#_#_) .productbottom>button:not([disabled]){border:1px solid var(--line)!important;background:transparent!important;color:var(--text)!important;border-radius:3px!important;font-weight:700!important}
+:root:not(#_#_) .productbottom>button:not([disabled]):hover{background:var(--price)!important;border-color:var(--price)!important;color:var(--panel)!important}
+:root:not(#_#_) .productbottom>button[disabled]{color:var(--soft)!important;background:transparent!important}
+:root:not(#_#_) .qty,:root:not(#_#_) .drawer .qty button{border-color:var(--line)!important;background:var(--field)!important;color:var(--text)!important;border-radius:3px!important}
+:root:not(#_#_) .qty *{color:var(--text)!important}
+:root:not(#_#_) .nd-card{padding:28px 26px!important}
+:root:not(#_#_) #plans .nd-giftcard{position:relative!important;background:url(assets/logo-full.webp) calc(100% - 26px) 50%/auto 82% no-repeat,radial-gradient(60% 120% at 88% 50%,#6B4A17,#0C0A08)!important;border-color:#C6974F!important;color:#FFF8EC!important}
+@media(max-width:900px){
+:root:not(#_#_) #plans .nd-giftcard{background:radial-gradient(120% 90% at 100% 0%,#6B4A17,#0C0A08)!important}
+:root:not(#_#_) #plans .nd-giftcard p{max-width:none!important}
+}
+:root:not(#_#_) #plans .nd-giftcard h3{color:#FFF8EC!important}
+:root:not(#_#_) #plans .nd-giftcard p{color:#EFE3D0!important}
+@media(min-width:901px){
+:root:not(#_#_) #plans .nd-giftcard p{max-width:62%!important}
+}
+:root:not(#_#_) #plans .nd-giftcard .btn{background:linear-gradient(180deg,#F6CF7C,#CF9634)!important;border:0!important;color:#1B1206!important}
+:root:not(#_#_) .reality-section,:root:not(#_#_) #inside{background:none!important}
+:root:not(#_#_) .reality-grid figure,:root:not(#_#_) .nd-gallery img{border-radius:3px!important;border:0!important;box-shadow:none!important}
+:root:not(#_#_) .reality-grid figure img{transition:transform .9s cubic-bezier(.2,.7,.2,1)!important}
+:root:not(#_#_) .reality-grid figure:hover img{transform:scale(1.05)!important}
+:root:not(#_#_) .reality-grid figcaption{color:#FFF8EC!important;font-weight:600!important;background:linear-gradient(0deg,#0C0A08E6,transparent)!important}
+:root:not(#_#_) .nd-faq summary{font-family:"DM Sans","Noto Sans Kannada","Noto Sans Devanagari",sans-serif!important;font-weight:600!important;font-size:17px!important;color:var(--text)!important}
+:root:not(#_#_) .nd-faq summary:after{color:var(--price)!important}
+:root:not(#_#_) .nd-faq p{color:var(--soft)!important}
+:root:not(#_#_) .location{padding:30px 28px!important;position:relative!important}
+:root:not(#_#_) .location.chosen{border-color:var(--line)!important}
+:root:not(#_#_) .yourbranch,:root:not(#_#_) .location .yourbranch{background:var(--price)!important;color:var(--panel)!important;border-radius:2px!important}
+:root:not(#_#_) .location .status{color:var(--good)!important;background:transparent!important;border:0!important;padding:0!important}
+:root:not(#_#_) .locactions a{border:1px solid var(--line)!important;border-radius:3px!important;color:var(--text)!important;background:transparent!important}
+:root:not(#_#_) .locactions a:hover{background:var(--sel)!important;color:var(--text)!important}
+:root:not(#_#_) .location .btn{background:linear-gradient(180deg,var(--btn),var(--btn2))!important;border-color:var(--btn2)!important;color:var(--btnt)!important}
+:root:not(#_#_) #about .aboutband{display:grid!important;grid-template-columns:1fr 1.15fr!important;border:1px solid var(--line)!important;border-radius:4px!important;overflow:hidden!important;background:var(--panel)!important}
+:root:not(#_#_) #about .aboutband>div{padding:46px 44px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:18px!important}
+:root:not(#_#_) #about .aboutband img{display:block!important;width:100%!important;height:100%!important;min-height:380px!important;object-fit:cover!important;object-position:40% 30%!important}
+:root:not(#_#_) #about .aboutband .sectionhead{margin:0!important}
+:root:not(#_#_) .drawer,:root:not(#_#_) .pview,:root:not(#_#_) .nd-dialog{background:var(--panel)!important;color:var(--text)!important;border-radius:4px!important;box-shadow:0 0 0 1px var(--line),0 30px 90px #000B!important}
+:root:not(#_#_) .drawer *,:root:not(#_#_) .pview h3{border-color:var(--hair)!important}
+:root:not(#_#_) .drawer h3,:root:not(#_#_) .drawer strong,:root:not(#_#_) .drawer b,:root:not(#_#_) .drawer label,:root:not(#_#_) .drawer .carttotal{color:var(--text)!important}
+:root:not(#_#_) .drawer p,:root:not(#_#_) .drawer small,:root:not(#_#_) .cartnote{color:var(--soft)!important}
+:root:not(#_#_) .drawer:before{background:var(--hair)!important}
+:root:not(#_#_) .drawer .close,:root:not(#_#_) .pview .close,:root:not(#_#_) .nd-x{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--hair)!important;border-radius:3px!important;box-shadow:none!important}
+:root:not(#_#_) .nd-dialog h2{font-size:30px!important}
+:root:not(#_#_) .nd-dialog h3,:root:not(#_#_) .nd-form label,:root:not(#_#_) .nd-dialog label,:root:not(#_#_) .nd-dialog b{color:var(--text)!important}
+:root:not(#_#_) .nd-sub,:root:not(#_#_) .nd-msg,:root:not(#_#_) .nd-opt,:root:not(#_#_) .nd-dialog .nd-opt,:root:not(#_#_) .nd-dialog p,:root:not(#_#_) .nd-dl dt,:root:not(#_#_) .nd-item small,:root:not(#_#_) .nd-check small{color:var(--soft)!important}
+:root:not(#_#_) .nd-dl>div,:root:not(#_#_) .nd-svc,:root:not(#_#_) .nd-quote .tot{border-color:var(--hair)!important}
+:root:not(#_#_) .nd-dl dd,:root:not(#_#_) .nd-item b{color:var(--text)!important}
+:root:not(#_#_) .nd-tabs{border-color:var(--hair)!important}
+:root:not(#_#_) .nd-tabs button,:root:not(#_#_) .nd-dialog .nd-tabs button{color:var(--soft)!important}
+:root:not(#_#_) .nd-tabs button[aria-selected="true"],:root:not(#_#_) .nd-dialog .nd-tabs button[aria-selected=true]{color:var(--price)!important;border-color:var(--price)!important}
+:root:not(#_#_) .nd-check,:root:not(#_#_) .nd-pay,:root:not(#_#_) .nd-quote,:root:not(#_#_) .nd-demo,:root:not(#_#_) .nd-code{background:var(--panel2)!important;border:1px solid var(--hair)!important;border-radius:3px!important;color:var(--text)!important;box-shadow:none!important}
+:root:not(#_#_) .nd-pay label,:root:not(#_#_) .nd-check label,:root:not(#_#_) .nd-quote p,:root:not(#_#_) .nd-quote span,:root:not(#_#_) .nd-quote b{color:var(--text)!important}
+:root:not(#_#_) .nd-code{color:var(--price)!important}
+:root:not(#_#_) .nd-ok{background:var(--price)!important;color:var(--panel)!important;border-radius:50%!important}
+:root:not(#_#_) .nd-stars button{color:var(--hair)!important}
+:root:not(#_#_) .nd-stars button.on,:root:not(#_#_) .nd-rev .st{color:var(--price)!important}
+:root:not(#_#_) .nd-tag{background:var(--panel2)!important;color:var(--text)!important;border-radius:2px!important}
+:root:not(#_#_) .nd-tag.booked,:root:not(#_#_) .nd-tag.new,:root:not(#_#_) .nd-tag.ready{background:var(--price)!important;color:var(--panel)!important}
+:root:not(#_#_) .nd-tag.completed,:root:not(#_#_) .nd-tag.collected{background:transparent!important;color:var(--good)!important;border:1px solid var(--good)!important}
+:root:not(#_#_) .nd-tag.cancelled,:root:not(#_#_) .nd-tag.noshow{background:transparent!important;color:var(--err)!important;border:1px solid var(--err)!important}
+:root:not(#_#_) .nd-tag.packed,:root:not(#_#_) .nd-tag.pending{background:transparent!important;color:var(--price)!important;border:1px solid var(--price)!important}
+:root:not(#_#_) #install .installcard h3,:root:not(#_#_) #install .installcard li,:root:not(#_#_) #install .installcard p{color:var(--text)!important}
+:root:not(#_#_) .toast,:root:not(#_#_) .nd-page .toast{background:#0C0A09!important;color:#F8F1E6!important;border:1px solid #C6974F!important;border-radius:3px!important}
+:root:not(#_#_) .bagbar{background:linear-gradient(180deg,#F6CF7C,#CF9634)!important;color:#1B1206!important;border-radius:3px!important;box-shadow:0 12px 34px #0008!important}
+:root:not(#_#_) .bagbar b{color:#1B1206!important}
+:root:not(#_#_) .nd-consent{background:#0C0A09!important;border:1px solid #C6974F!important;border-radius:4px!important}
+:root:not(#_#_) .tabbar,:root:not(#_#_) .subbar{background:#0C0A09!important;border-top:1px solid #C6974F66!important}
+:root:not(#_#_) .tabbar a,:root:not(#_#_) .subbar a,:root:not(#_#_) .nd-page .subbar a{color:#CDC1B1!important}
+:root:not(#_#_) .tabbar a.on,:root:not(#_#_) .subbar a.on,:root:not(#_#_) .nd-page .subbar a.on{color:#F2BE5C!important}
+:root:not(#_#_) .tabbar a.on:after{background:#F2BE5C!important}
+:root:not(#_#_) .tabbar .tabbook{color:#F2BE5C!important}
+:root:not(#_#_) .tabbar .tabbook i{background:linear-gradient(180deg,#F6CF7C,#CF9634)!important;color:#1B1206!important;box-shadow:0 0 0 5px #0C0A09!important}
+:root:not(#_#_) footer,:root:not(#_#_) .nd-foot{background:#0C0A09!important;color:#CDC1B1!important;border-top:1px solid #C6974F66!important}
+:root:not(#_#_) footer .brand{font-family:var(--d)!important;font-weight:700!important;color:#F8F1E6!important}
+:root:not(#_#_) footer .brand span{color:#F2BE5C!important}
+:root:not(#_#_) footer .footlinks a,:root:not(#_#_) footer .footlinks button,:root:not(#_#_) .nd-foot a,:root:not(#_#_) .nd-page .nd-foot a{color:#E3D7C5!important}
+:root:not(#_#_) footer .footlinks a:hover,:root:not(#_#_) footer .footlinks button:hover,:root:not(#_#_) .nd-foot a:hover{color:#F2BE5C!important}
+:root:not(#_#_) footer p,:root:not(#_#_) footer .bottom,:root:not(#_#_) .nd-foot span{color:#B5A896!important}
+:root:not(#_#_) #about .aboutband img[data-b]{display:none!important}
+:root:not(#_#_) #about .aboutband img[data-b].on{display:block!important}
+:root:not(#_#_) footer .contactphone{color:#F2BE5C!important}
+:root:not(#_#_) .themebar button{border-radius:3px!important;color:#E3D7C5!important;border-color:#C6974F66!important}
+:root:not(#_#_) footer .themebar button[aria-pressed=true],:root:not(#_#_) .themebar button[aria-pressed=true]{background:#F2BE5C!important;color:#1B1206!important;border-color:#F2BE5C!important}
+:root:not(#_#_) .nd-page h1{font-size:clamp(34px,5vw,58px)!important}
+:root:not(#_#_) .nd-page h2{font-size:30px!important}
+:root:not(#_#_) .nd-hero{--bg:#0C0A09!important;border:1px solid #C6974F!important;border-radius:4px!important;background:#0C0A09!important}
+:root:not(#_#_) .nd-hero h1{color:#FFF8EC!important}
+:root:not(#_#_) .nd-hero p{color:#EFE3D0!important}
+:root:not(#_#_) .nd-hero .nd-eyebrow,:root:not(#_#_) .nd-hero #status{color:#F6C869!important}
+:root:not(#_#_) .nd-hero .nd-btn{color:#FFF8EC!important;border-color:#C6974F!important}
+:root:not(#_#_) .nd-hero .nd-btn.gold{background:linear-gradient(180deg,#F6CF7C,#CF9634)!important;color:#1B1206!important;border:0!important}
+:root:not(#_#_) .nd-prose p,:root:not(#_#_) .nd-prose li,:root:not(#_#_) .nd-prose td{color:var(--soft)!important}
+:root:not(#_#_) .nd-prose b,:root:not(#_#_) .nd-prose strong,:root:not(#_#_) .nd-prose th{color:var(--text)!important}
+:root:not(#_#_) .nd-prose th,:root:not(#_#_) .nd-prose .draft{background:var(--panel2)!important;border-color:var(--hair)!important}
+:root:not(#_#_) .nd-prose td{border-color:var(--hair)!important}
+:root:not(#_#_) .nd-svc{padding:12px 26px!important}
+:root:not(#_#_) .nd-svc b{color:var(--text)!important}
+:root:not(#_#_) .nd-svc small{color:var(--soft)!important}
+:root:not(#_#_) .nd-svc .p{color:var(--price)!important;font-size:18px!important}
+:root:not(#_#_) .nd-hours span{color:var(--text)!important}
+:root:not(#_#_) .nd-hours span:nth-child(odd){color:var(--soft)!important}
+:root:not(#_#_) .nd-page .langbar button{border-radius:3px!important}
+@media(min-width:1101px){
+:root:not(#_#_) #booking .svcgroup:last-child:nth-child(3n+2){grid-column:1/-1!important}
+}
+@media(max-width:1100px){
+:root:not(#_#_) #booking .svcgroup:last-child:nth-child(2n){grid-column:1/-1!important}
+:root:not(#_#_) #booking #svcGrid,:root:not(#_#_) #services{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+:root:not(#_#_) .split:after{inset:12px!important}
+:root:not(#_#_) .splitlogo{width:min(56vw,243px,24vh)!important}
+:root:not(#_#_) .halftext b{font-size:min(6.4vw,30px)!important}
+:root:not(#_#_) .halftext i{padding:0 16px!important;min-height:46px!important;font-size:14px!important}
+:root:not(#_#_) .bookingcard,:root:not(#_#_) .booking .bookingcard,:root:not(#_#_) #bookingForm{padding:22px 18px 20px!important}
+:root:not(#_#_) .bookingcard:before{inset:6px!important}
+:root:not(#_#_) #booking .container{padding:0 10px!important}
+:root:not(#_#_) #booking .bookingcopy{padding:0 10px!important}
+:root:not(#_#_) #booking #svcGrid,:root:not(#_#_) #services{gap:10px!important}
+:root:not(#_#_) .svcgroup>summary,:root:not(#_#_) .menugroup>summary{min-height:122px!important;padding:12px!important}
+:root:not(#_#_) .svcgroup>summary b,:root:not(#_#_) .menugroup>summary b{font-size:17.5px!important}
+:root:not(#_#_) .svcgroup>summary span,:root:not(#_#_) .menugroup>summary span{font-size:14px!important}
+:root:not(#_#_) .svcgroup[open]>summary,:root:not(#_#_) .menugroup[open]>summary{min-height:88px!important;padding:12px 14px!important}
+:root:not(#_#_) .svcgroup[open]>summary b,:root:not(#_#_) .menugroup[open]>summary b{font-size:26px!important}
+:root:not(#_#_) .svcgroup>div{grid-template-columns:minmax(0,1fr)!important;padding:2px 12px 10px!important}
+:root:not(#_#_) .svcgroup h4,:root:not(#_#_) .menugroup h4{margin:14px 12px 0!important}
+:root:not(#_#_) #bookingForm .svccard{padding:12px 2px!important;gap:4px 10px!important}
+:root:not(#_#_) .bookingcard .wizq,:root:not(#_#_) #bookingForm .wizq{margin-top:4px!important;font-size:24px!important}
+:root:not(#_#_) .wizsteps{margin-bottom:10px!important}
+:root:not(#_#_) .nd-svc{padding:12px!important}
+:root:not(#_#_) .offerline{padding:18px!important}
+:root:not(#_#_) #about .aboutband{grid-template-columns:1fr!important}
+:root:not(#_#_) #about .aboutband>div{padding:26px 22px!important}
+:root:not(#_#_) #about .aboutband img{order:-1!important;min-height:0!important;aspect-ratio:16/11!important}
+:root:not(#_#_) .location{padding:22px 18px!important}
+}
+:root:not(#_#_) [hidden][hidden][hidden][hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+:root:not(#_#_) .half img{animation:drift 26s ease-in-out infinite alternate!important}
+:root:not(#_#_) .half.nb img{animation-direction:alternate-reverse!important}
+:root:not(#_#_) .split:after{animation:frame 1.5s cubic-bezier(.5,0,.1,1) both!important}
+:root:not(#_#_) .splitlogo{animation:rise 1.1s .15s cubic-bezier(.2,.7,.2,1) both!important}
+:root:not(#_#_) .svcgroup[open]>div,:root:not(#_#_) .svcgroup[open]>h4{animation:open .4s both!important}
+}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes frame{from{clip-path:inset(0 50% 100% 50%)}60%{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(max-width:380px){
+:root:not(#_#_) .svcgroup[open]>summary,:root:not(#_#_) .menugroup[open]>summary{min-height:70px!important}
+}
